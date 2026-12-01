@@ -848,7 +848,7 @@ function srRes(q){var qs=nz(q).split(" ").filter(Boolean);if(!qs.length)return '
 var SRT=0;function doSearch(v){S.q=v;clearTimeout(SRT);SRT=setTimeout(function(){var e=document.getElementById("sr");if(e)e.innerHTML=srRes(S.q||"")},160)}
 async function loadSx(){if(S.sxl)return;S.sxl=1;var r=await query("posts",{order:"createdAt",lim:300,sel:["title","body","tag","yt","createdAt"]});if(r){S.sx=r;var e=document.getElementById("sr");if(e&&cur=="search")e.innerHTML=srRes(S.q||"")}else S.sxl=0}
 function openSearch(){if(lock())return;cur="search";clearInterval(S.poll);ANIM=false;R();var m=document.getElementById("m");if(m)m.scrollTop=0;var e=document.getElementById("sq");if(e)e.focus();loadSx();if(!S.mods)loadMods(1);if(!S.ytv)loadYT(1)}
-function srInit(){var h=document.querySelector("header"),hs=document.getElementById("hs");if(!h||!hs||document.getElementById("hsb"))return;var b=document.createElement("button");b.id="hsb";b.className="dots";b.setAttribute("aria-label","بحث");b.innerHTML='<svg viewBox="0 0 24 24"><path d="M15.5 14h-.8l-.3-.3A6.5 6.5 0 1 0 14 15.5l.3.3v.8l5 5 1.500-1.500zm-6 0a4.500 4.500 0 1 1 0-9 4.500 4.500 0 0 1 0 9z"/></svg>';b.onclick=openSearch;b.style.cssText="margin-right:auto;color:#fff";hs.style.marginRight="0";h.insertBefore(b,hs)}
+function srInit(){}
 
 var CAR={i:0,t:null,x:0,sw:0,rt:null};
 function carGo(i,u){var c=document.getElementById("mzcar");if(!c)return;var sl=c.querySelectorAll(".mzsl"),dt=c.querySelectorAll(".mzdots i");if(!sl.length)return;i=(i%sl.length+sl.length)%sl.length;for(var k=0;k<sl.length;k++){sl[k].classList.toggle("on",k==i);if(dt[k])dt[k].classList.toggle("on",k==i)}CAR.i=i;if(u)carStart()}
