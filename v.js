@@ -1,1 +1,1 @@
-window.GMV={"v":"2.5","c":33,"apk":"https://github.com/gamersmasr-official/gamers-masr-app/releases/latest/download/GamersMasr.apk"};
+window.GMV={"v":"2.6","c":34,"apk":"https://github.com/gamersmasr-official/gamers-masr-app/releases/latest/download/GamersMasr.apk"};
