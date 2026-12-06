@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""Rebuild the static data snapshot (data/posts.json, data/posts_img.json,
+data/mods.json, data/mods_img.json) straight from Firestore.
+
+Runs inside the existing Notify GitHub Action with the GCP access token that
+Workload Identity Federation hands it, so nothing is stored as a secret.
+
+Default mode is incremental: it asks Firestore only for documents created after
+the newest entry already in the snapshot (a couple of reads per run). With
+FULL=1 it walks every document, which also drops entries that were deleted
+upstream; the workflow does that once a day.
+
+The output keeps the format the app already reads: newest first, and cover
+images downscaled to 320px wide as JPEG data URLs of at most 15000 base64
+characters. Existing image entries are reused untouched.
+"""
+import base64
+import io
+import json
+import os
+import sys
+import urllib.request
+
+from PIL import Image
+
+PROJECT = "gamers-masr-app"
+FS = "https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents" % PROJECT
+TOKEN = os.environ.get("GCP_ACCESS_TOKEN", "")
+FULL = os.environ.get("FULL", "") not in ("", "0", "false", "False")
+
+COLLECTIONS = {
+    "posts": {
+        "data": "data/posts.json",
+        "imgs": "data/posts_img.json",
+        "fields": ("id", "title", "body", "tag", "createdAt"),
+    },
+    "mods": {
+        "data": "data/mods.json",
+        "imgs": "data/mods_img.json",
+        "fields": ("id", "title", "game", "desc", "link", "license", "createdAt"),
+    },
+}
+
+
+def req(path, payload=None):
+    url = FS + path
+    data = None
+    headers = {"Authorization": "Bearer " + TOKEN}
+    if payload is not None:
+        data = json.dumps(payload).encode()
+        headers["Content-Type"] = "application/json"
+    r = urllib.request.Request(url, data=data, headers=headers)
+    with urllib.request.urlopen(r, timeout=60) as resp:
+        return json.load(resp)
+
+
+def val(v):
+    """Unwrap a Firestore value object into a plain Python value."""
+    if not isinstance(v, dict) or not v:
+        return ""
+    k = list(v)[0]
+    x = v[k]
+    if k == "arrayValue":
+        return [val(i) for i in x.get("values", [])]
+    if k == "mapValue":
+        return {f: val(g) for f, g in x.get("fields", {}).items()}
+    if k == "nullValue":
+        return ""
+    return x
+
+
+def doc_entry(doc, fields):
+    doc_id = doc["name"].rsplit("/", 1)[1]
+    raw = {k: val(v) for k, v in doc.get("fields", {}).items()}
+    entry = {"id": doc_id}
+    for f in fields:
+        if f == "id":
+            continue
+        entry[f] = raw.get(f, "")
+    return entry, raw
+
+
+def list_all(col):
+    docs, token = [], ""
+    while True:
+        q = "/%s?pageSize=300%s" % (col, "&pageToken=" + token if token else "")
+        r = req(q)
+        docs += r.get("documents", [])
+        token = r.get("nextPageToken", "")
+        if not token:
+            return docs
+
+
+def newer_than(col, ts):
+    q = {
+        "structuredQuery": {
+            "from": [{"collectionId": col}],
+            "where": {
+                "fieldFilter": {
+                    "field": {"fieldPath": "createdAt"},
+                    "op": "GREATER_THAN",
+                    "value": {"timestampValue": ts},
+                }
+            },
+            "orderBy": [{"field": {"fieldPath": "createdAt"}, "direction": "DESCENDING"}],
+        }
+    }
+    out = []
+    for item in req(":runQuery", q):
+        if "document" in item:
+            out.append(item["document"])
+    return out
+
+
+def downscale(src):
+    raw = base64.b64decode(src.split(",", 1)[1])
+    im = Image.open(io.BytesIO(raw)).convert("RGB")
+    w, h = im.size
+    if w > 320:
+        im = im.resize((320, int(h * 320.0 / w)), Image.LANCZOS)
+    b = ""
+    for q in list(range(70, 26, -6)) + [25, 20]:
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=q, optimize=True)
+        b = base64.b64encode(buf.getvalue()).decode()
+        if len(b) <= 15000:
+            break
+    return "data:image/jpeg;base64," + b
+
+
+def load(path, default):
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return default
+
+
+def save(path, obj):
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(json.dumps(obj, ensure_ascii=False) + "\n")
+
+
+def main():
+    if not TOKEN:
+        print("snapshot: missing GCP_ACCESS_TOKEN", file=sys.stderr)
+        return 1
+
+    changed = False
+    for col, cfg in COLLECTIONS.items():
+        entries = load(cfg["data"], [])
+        imgs = load(cfg["imgs"], {})
+        known = {e["id"] for e in entries}
+
+        if FULL or not entries:
+            docs = list_all(col)
+            mode = "full"
+        else:
+            newest = max((str(e.get("createdAt") or "") for e in entries), default="")
+            docs = newer_than(col, newest) if newest else list_all(col)
+            mode = "incremental"
+
+        fresh = []
+        for doc in docs:
+            entry, raw = doc_entry(doc, cfg["fields"])
+            if entry["id"] in known and not FULL:
+                continue
+            fresh.append(entry)
+            src = raw.get("img", "")
+            if src and not imgs.get(entry["id"]):
+                imgs[entry["id"]] = downscale(src)
+
+        if mode == "full":
+            keep = {e["id"] for e in fresh}
+            merged = fresh
+            imgs = {k: v for k, v in imgs.items() if k in keep}
+        else:
+            merged = fresh + entries
+        merged.sort(key=lambda e: str(e.get("createdAt") or ""), reverse=True)
+
+        if not merged:
+            print("snapshot: %s has no documents, left alone" % col)
+            continue
+
+        if json.dumps(merged, ensure_ascii=False) != json.dumps(entries, ensure_ascii=False):
+            save(cfg["data"], merged)
+            changed = True
+            print("snapshot: %s %s -> %d entries" % (col, mode, len(merged)))
+        if json.dumps(imgs, ensure_ascii=False) != json.dumps(load(cfg["imgs"], {}), ensure_ascii=False):
+            save(cfg["imgs"], imgs)
+            changed = True
+            print("snapshot: %s images -> %d" % (col, len(imgs)))
+
+    print("snapshot: changed=%s" % ("yes" if changed else "no"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
