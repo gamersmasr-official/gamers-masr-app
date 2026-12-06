@@ -13,6 +13,12 @@ upstream; the workflow does that once a day.
 The output keeps the format the app already reads: newest first, and cover
 images downscaled to 320px wide as JPEG data URLs of at most 15000 base64
 characters. Existing image entries are reused untouched.
+
+Nothing is published until it has been reviewed: data/review.json lists the
+ids cleared for publishing, per collection ("posts", "mods"). An entry that is
+not on its list is held back from the snapshot, so it never reaches the app.
+If that file is missing or unreadable the gate holds everything back and the
+previous snapshot is left in place.
 """
 import base64
 import io
@@ -27,6 +33,8 @@ PROJECT = "gamers-masr-app"
 FS = "https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents" % PROJECT
 TOKEN = os.environ.get("GCP_ACCESS_TOKEN", "")
 FULL = os.environ.get("FULL", "") not in ("", "0", "false", "False")
+
+REVIEW = "data/review.json"
 
 COLLECTIONS = {
     "posts": {
@@ -136,6 +144,18 @@ def load(path, default):
         return default
 
 
+def approved(col):
+    """Ids the review gate has cleared for publishing in this collection."""
+    rv = load(REVIEW, None)
+    if not isinstance(rv, dict):
+        print(
+            "snapshot: review gate: %s missing or unreadable, holding everything back" % REVIEW,
+            file=sys.stderr,
+        )
+        return set()
+    return {str(x) for x in (rv.get(col) or [])}
+
+
 def save(path, obj):
     with open(path, "w", encoding="utf-8") as fh:
         fh.write(json.dumps(obj, ensure_ascii=False) + "\n")
@@ -151,6 +171,7 @@ def main():
         entries = load(cfg["data"], [])
         imgs = load(cfg["imgs"], {})
         known = {e["id"] for e in entries}
+        ok = approved(col)
 
         if FULL or not entries:
             docs = list_all(col)
@@ -167,7 +188,7 @@ def main():
                 continue
             fresh.append(entry)
             src = raw.get("img", "")
-            if src and not imgs.get(entry["id"]):
+            if src and not imgs.get(entry["id"]) and entry["id"] in ok:
                 imgs[entry["id"]] = downscale(src)
 
         if mode == "full":
@@ -177,6 +198,12 @@ def main():
         else:
             merged = fresh + entries
         merged.sort(key=lambda e: str(e.get("createdAt") or ""), reverse=True)
+
+        held = [e["id"] for e in merged if e["id"] not in ok]
+        if held:
+            print("snapshot: %s review gate holds back %d: %s" % (col, len(held), ", ".join(held)))
+            merged = [e for e in merged if e["id"] in ok]
+            imgs = {k: v for k, v in imgs.items() if k in ok}
 
         if not merged:
             print("snapshot: %s has no documents, left alone" % col)
