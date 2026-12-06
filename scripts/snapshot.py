@@ -170,6 +170,7 @@ def main():
     changed = False
     for col, cfg in COLLECTIONS.items():
         entries = load(cfg["data"], [])
+        before = json.dumps(entries, ensure_ascii=False)
         imgs = load(cfg["imgs"], {})
         known = {e["id"] for e in entries}
         ok = approved(col)
@@ -218,7 +219,7 @@ def main():
             print("snapshot: %s has no documents, left alone" % col)
             continue
 
-        if json.dumps(merged, ensure_ascii=False) != json.dumps(entries, ensure_ascii=False):
+        if json.dumps(merged, ensure_ascii=False) != before:
             save(cfg["data"], merged)
             changed = True
             print("snapshot: %s %s -> %d entries" % (col, mode, len(merged)))
