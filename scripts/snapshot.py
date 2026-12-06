@@ -35,6 +35,7 @@ TOKEN = os.environ.get("GCP_ACCESS_TOKEN", "")
 FULL = os.environ.get("FULL", "") not in ("", "0", "false", "False")
 
 REVIEW = "data/review.json"
+PINS = "data/pins.json"
 
 COLLECTIONS = {
     "posts": {
@@ -204,6 +205,14 @@ def main():
             print("snapshot: %s review gate holds back %d: %s" % (col, len(held), ", ".join(held)))
             merged = [e for e in merged if e["id"] in ok]
             imgs = {k: v for k, v in imgs.items() if k in ok}
+
+        pins = (load(PINS, {}) or {}).get(col) or []
+        order = {str(pid): i + 1 for i, pid in enumerate(pins)}
+        for e in merged:
+            if order.get(e["id"]):
+                e["pinned"] = order[e["id"]]
+            else:
+                e.pop("pinned", None)
 
         if not merged:
             print("snapshot: %s has no documents, left alone" % col)
