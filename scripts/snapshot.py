@@ -36,6 +36,8 @@ FULL = os.environ.get("FULL", "") not in ("", "0", "false", "False")
 
 REVIEW = "data/review.json"
 PINS = "data/pins.json"
+HERO_N = 6
+HERO_CAP = 60000
 
 COLLECTIONS = {
     "posts": {
@@ -121,20 +123,28 @@ def newer_than(col, ts):
     return out
 
 
-def downscale(src):
+def downscale(src, maxw=320, cap=15000):
     raw = base64.b64decode(src.split(",", 1)[1])
     im = Image.open(io.BytesIO(raw)).convert("RGB")
     w, h = im.size
-    if w > 320:
-        im = im.resize((320, int(h * 320.0 / w)), Image.LANCZOS)
+    if w > maxw:
+        im = im.resize((maxw, int(h * maxw * 1.0 / w)), Image.LANCZOS)
     b = ""
-    for q in list(range(70, 26, -6)) + [25, 20]:
+    for q in list(range(78, 26, -6)) + [25, 20]:
         buf = io.BytesIO()
         im.save(buf, "JPEG", quality=q, optimize=True)
         b = base64.b64encode(buf.getvalue()).decode()
-        if len(b) <= 15000:
+        if len(b) <= cap:
             break
     return "data:image/jpeg;base64," + b
+
+
+def img_width(val):
+    try:
+        raw = base64.b64decode(val.split(",", 1)[1])
+        return Image.open(io.BytesIO(raw)).size[0]
+    except Exception:
+        return 0
 
 
 def load(path, default):
@@ -184,12 +194,15 @@ def main():
             mode = "incremental"
 
         fresh = []
+        rawimg = {}
         for doc in docs:
             entry, raw = doc_entry(doc, cfg["fields"])
             if entry["id"] in known and not FULL:
                 continue
             fresh.append(entry)
             src = raw.get("img", "")
+            if src:
+                rawimg[entry["id"]] = src
             if src and not imgs.get(entry["id"]) and entry["id"] in ok:
                 imgs[entry["id"]] = downscale(src)
 
@@ -214,6 +227,18 @@ def main():
                 e["pinned"] = order[e["id"]]
             else:
                 e.pop("pinned", None)
+
+        # The home carousel shows the first six posts full width, so keep a 720px
+        # version for those and the small 320px one for every other card.
+        if col == "posts":
+            for e in merged[:HERO_N]:
+                src = rawimg.get(e["id"])
+                if not src:
+                    continue
+                cur = imgs.get(e["id"])
+                if cur and img_width(cur) >= 700:
+                    continue
+                imgs[e["id"]] = downscale(src, 720, HERO_CAP)
 
         if not merged:
             print("snapshot: %s has no documents, left alone" % col)
