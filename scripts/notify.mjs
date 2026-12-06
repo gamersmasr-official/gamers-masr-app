@@ -24,6 +24,19 @@ function fieldStr(doc, name) {
   return f && f.stringValue ? f.stringValue : '';
 }
 
+// Review gate: only announce posts/mods already released in data/review.json.
+// A missing or unreadable file holds everything back, same as the snapshot.
+function approved() {
+  try {
+    const rv = JSON.parse(readFileSync('data/review.json', 'utf8'));
+    return { posts: new Set((rv.posts || []).map(String)), mods: new Set((rv.mods || []).map(String)) };
+  } catch {
+    console.error('review gate: data/review.json missing or unreadable, holding everything back');
+    return { posts: new Set(), mods: new Set() };
+  }
+}
+const docId = d => String(d.name || '').split('/').pop();
+
 async function listDocs(coll) {
   const out = [];
   let pageToken = '';
@@ -58,8 +71,9 @@ const [tokens, posts, mods] = await Promise.all([
 const lastPosts = state ? state.posts : null;
 const lastMods = state ? state.mods : null;
 
-const newPosts = posts.map(d => ({ d, ts: fieldTs(d, 'createdAt') })).filter(x => x.ts > 0).sort((a, b) => a.ts - b.ts);
-const newMods = mods.map(d => ({ d, ts: fieldTs(d, 'createdAt') })).filter(x => x.ts > 0).sort((a, b) => a.ts - b.ts);
+const ok = approved();
+const newPosts = posts.filter(d => ok.posts.has(docId(d))).map(d => ({ d, ts: fieldTs(d, 'createdAt') })).filter(x => x.ts > 0).sort((a, b) => a.ts - b.ts);
+const newMods = mods.filter(d => ok.mods.has(docId(d))).map(d => ({ d, ts: fieldTs(d, 'createdAt') })).filter(x => x.ts > 0).sort((a, b) => a.ts - b.ts);
 
 const maxPosts = newPosts.length ? newPosts[newPosts.length - 1].ts : (lastPosts || 0);
 const maxMods = newMods.length ? newMods[newMods.length - 1].ts : (lastMods || 0);
