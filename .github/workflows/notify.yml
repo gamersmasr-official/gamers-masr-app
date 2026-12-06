@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: "*/10 * * * *"
   workflow_dispatch:
+    inputs:
+      full:
+        description: "Rebuild the whole snapshot instead of only new posts/mods"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -26,3 +31,25 @@ jobs:
         env:
           GCP_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
         run: node scripts/notify.mjs
+      - name: Rebuild static snapshot
+        if: ${{ !cancelled() }}
+        env:
+          GCP_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          python3 -m pip install --quiet --disable-pip-version-check pillow
+          # Full rebuild on the first run of every hour (and on manual dispatch with full=true)
+          # so edits and deletions reach the snapshot; other runs only fetch new documents.
+          if [ "$(date -u +%M)" -lt 10 ] || [ "${{ inputs.full }}" = "true" ]; then
+            export FULL=1
+          fi
+          python3 scripts/snapshot.py
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add data/posts.json data/posts_img.json data/mods.json data/mods_img.json
+          if git diff --cached --quiet; then
+            echo "snapshot unchanged, nothing to commit"
+            exit 0
+          fi
+          git commit -m "Snapshot: auto rebuild"
+          git pull --rebase origin main
+          git push
