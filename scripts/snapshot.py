@@ -231,7 +231,10 @@ def main():
         # The home carousel shows the first six posts full width, so keep a 720px
         # version for those and the small 320px one for every other card.
         if col == "posts":
-            for e in merged[:HERO_N]:
+            # Same order the home feed uses: pinned first (by pin number), then
+            # newest first, so the six carousel slides are the six we enlarge.
+            feed = sorted(merged, key=lambda e: e.get("pinned") or 999)
+            for e in feed[:HERO_N]:
                 src = rawimg.get(e["id"])
                 if not src:
                     continue
