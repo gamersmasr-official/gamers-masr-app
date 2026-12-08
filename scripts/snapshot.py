@@ -124,6 +124,14 @@ def newer_than(col, ts):
 
 
 def downscale(src, maxw=320, cap=15000):
+    # A document may store the cover as bare base64 with no data-URI prefix (the
+    # poster bot did that on 8 Dec 2026), and a couple store an http(s) URL.
+    # Normalise the first so one bad document cannot break the whole build, and
+    # skip the second instead of trying to decode a URL as base64.
+    if not src.startswith("data:"):
+        if src.startswith("http://") or src.startswith("https://"):
+            return None
+        src = "data:image/jpeg;base64," + src
     raw = base64.b64decode(src.split(",", 1)[1])
     im = Image.open(io.BytesIO(raw)).convert("RGB")
     w, h = im.size
@@ -204,7 +212,9 @@ def main():
             if src:
                 rawimg[entry["id"]] = src
             if src and not imgs.get(entry["id"]) and entry["id"] in ok:
-                imgs[entry["id"]] = downscale(src)
+                small = downscale(src)
+                if small:
+                    imgs[entry["id"]] = small
 
         if mode == "full":
             keep = {e["id"] for e in fresh}
@@ -241,7 +251,9 @@ def main():
                 cur = imgs.get(e["id"])
                 if cur and img_width(cur) >= 700:
                     continue
-                imgs[e["id"]] = downscale(src, 720, HERO_CAP)
+                big = downscale(src, 720, HERO_CAP)
+                if big:
+                    imgs[e["id"]] = big
 
         if not merged:
             print("snapshot: %s has no documents, left alone" % col)
