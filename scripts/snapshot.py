@@ -43,7 +43,7 @@ COLLECTIONS = {
     "posts": {
         "data": "data/posts.json",
         "imgs": "data/posts_img.json",
-        "fields": ("id", "title", "body", "tag", "createdAt"),
+        "fields": ("id", "title", "body", "tag", "yt", "createdAt"),
     },
     "mods": {
         "data": "data/mods.json",
