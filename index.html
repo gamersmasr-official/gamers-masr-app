@@ -124,11 +124,11 @@ header{padding:9px 14px 6px!important;gap:8px!important}header img{width:34px!im
 .mzcar{position:relative;height:215px;border-radius:14px;overflow:hidden;margin-bottom:12px;border:1px solid var(--bd);background:var(--card)}
 .mzcar .mzsl{position:absolute;inset:0;margin:0;border:0;border-radius:0;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility .8s;cursor:pointer}
 .mzcar .mzsl.on{opacity:1;visibility:visible;z-index:1}
-.mzcar .mzsl .mzhim,.mzcar .mzsl .mzhim img{height:100%;width:100%}.mzcar .mzsl .mzhim{overflow:hidden}
+.mzcar .mzsl .mzhim,.mzcar .mzsl .mzhim img{height:100%;width:100%}.mzcar .mzsl .mzhim img{object-fit:cover;filter:blur(18px) brightness(.42) saturate(1.1)}.mzcar .mzsl .mzhim{overflow:hidden}
 .mzcar .mzsl.on .mzhim img{animation:kb 6s ease-out forwards}
 @keyframes kb{from{transform:scale(1)}to{transform:scale(1.12)}}
 .mzcar .mzsl.on .mzov{animation:up .7s ease both}.mzcar .mzsl.on .mzov h3{animation:up .9s .1s ease both}
-.mzcar .mzov{padding-bottom:26px}
+.mzcar .mzov{padding-bottom:26px;background:linear-gradient(transparent,rgba(7,11,21,.99) 40%)}
 .mzdots{position:absolute;left:0;right:0;bottom:8px;display:flex;gap:5px;justify-content:center;z-index:3}
 .mzdots i{width:7px;height:7px;border-radius:4px;background:rgba(255,255,255,.35);transition:width .35s,background .35s;position:relative;overflow:hidden}
 .mzdots i.on{width:26px;background:rgba(255,255,255,.28)}
