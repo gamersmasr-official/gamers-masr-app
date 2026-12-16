@@ -1,0 +1,122 @@
+/* online.css — قعدة الأونلاين. نفس لغة اللعبة: كحلي وذهبي وأحمر، خط Cairo */
+#online{
+  position:fixed;inset:0;z-index:60;display:none;overflow-y:auto;overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  background:
+    radial-gradient(120% 45% at 50% -10%, rgba(226,59,69,.18), transparent 62%),
+    radial-gradient(100% 40% at 50% 112%, rgba(224,182,80,.10), transparent 60%),
+    var(--navy);
+  color:var(--ink);
+  font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+}
+#online.on{display:block}
+#online *{box-sizing:border-box}
+#shell.onl-on #funnel.on{display:none}
+
+.onlwrap{max-width:430px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 28px;
+  display:flex;flex-direction:column;gap:12px;min-height:100dvh}
+.onlcenter{justify-content:center;text-align:center;align-items:center}
+
+.onlbar{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.onlback{width:34px;height:34px;flex:none;border-radius:12px;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font-family:inherit;font-size:20px;font-weight:900;
+  line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.onlback.ghost{background:none;border:none;pointer-events:none}
+.onltitle{flex:1;text-align:center;font-size:16px;font-weight:900;color:#dbe3f0}
+
+.onlhero{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 6px}
+.onlmark{font-size:34px;font-weight:900;letter-spacing:-1px;
+  background:linear-gradient(180deg,#fff,#ffd9dc 60%,var(--red));
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.onlsub{font-size:12px;font-weight:800;color:#8d9ab0}
+
+.onlcard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px}
+.onlh{font-size:13.5px;font-weight:900;color:#e9eef7;margin-bottom:8px}
+.onlp{font-size:12.5px;line-height:1.75;color:#b9c4d6;margin-bottom:10px}
+.onlp.dim{color:#8d9ab0}
+.onlh2{font-size:22px;font-weight:900;margin:8px 0 6px}
+.onlbig{font-size:44px;line-height:1;margin-top:8px}
+
+.onlinput{
+  width:100%;background:rgba(9,15,29,.65);border:1px solid var(--line);border-radius:14px;
+  padding:12px 14px;color:var(--ink);font-family:inherit;font-size:16px;font-weight:800;
+  outline:none;margin-bottom:10px;-webkit-user-select:text;user-select:text;
+}
+.onlinput::placeholder{color:#6d7891;font-weight:700}
+.onlinput:focus{border-color:rgba(224,182,80,.6);box-shadow:0 0 0 3px rgba(224,182,80,.12)}
+.onlinput.code{
+  text-align:center;font-size:30px;font-weight:900;letter-spacing:10px;direction:ltr;
+  padding:14px 10px 14px 20px;text-transform:uppercase;color:var(--gold);
+}
+
+.onlgame{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;
+  padding:16px 14px;margin-bottom:10px;border-radius:18px;border:1px solid var(--line);
+  background:rgba(255,255,255,.04);color:var(--ink);font-family:inherit;cursor:pointer}
+.onlgame span{font-size:26px}
+.onlgame b{font-size:18px;font-weight:900}
+.onlgame i{font-size:11.5px;font-weight:700;color:#9aa6bd;font-style:normal}
+.onlgame.mk{background:linear-gradient(160deg,rgba(224,182,80,.18),rgba(255,255,255,.04));border-color:rgba(224,182,80,.45)}
+.onlgame.qz{background:linear-gradient(160deg,rgba(63,123,245,.18),rgba(255,255,255,.04));border-color:rgba(63,123,245,.45)}
+.onlgame:active{transform:scale(.985)}
+
+.onlcode{background:linear-gradient(165deg,rgba(224,182,80,.14),rgba(255,255,255,.03));
+  border:1px solid rgba(224,182,80,.4);border-radius:22px;padding:16px 14px;text-align:center}
+.onlcodelbl{font-size:11.5px;font-weight:800;color:#c9b98d}
+.onlcodeval{direction:ltr;font-size:44px;font-weight:900;letter-spacing:12px;color:var(--gold);
+  line-height:1.2;margin:2px 0 10px;padding-left:12px;text-shadow:0 8px 24px rgba(224,182,80,.25)}
+.onlcoderow{display:flex;gap:8px}
+.onlcoderow .btn{flex:1;margin:0;min-height:42px;font-size:13px}
+
+.onlseats{display:flex;flex-direction:column;gap:7px}
+.onlseat{display:flex;align-items:center;gap:9px;background:rgba(9,15,29,.5);
+  border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:13.5px;font-weight:800}
+.onlseat.me{border-color:rgba(224,182,80,.45);background:rgba(224,182,80,.08)}
+.onlnum{width:22px;height:22px;flex:none;border-radius:50%;background:rgba(255,255,255,.08);
+  display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:900;color:#c3cddd}
+.onlnm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.onlcrown{font-size:13px}
+.onltag{font-size:10.5px;font-weight:800;color:#9aa6bd;background:rgba(255,255,255,.06);
+  border-radius:999px;padding:2px 8px}
+.onltag.wait{color:#ffcf92;background:rgba(224,182,80,.14)}
+.onldot{width:8px;height:8px;border-radius:50%;background:#4b5568;flex:none}
+.onldot.on{background:var(--good);box-shadow:0 0 8px rgba(49,209,122,.6)}
+.onldot.cpu{background:#6b7a94}
+
+.onlwait{text-align:center;font-size:13px;font-weight:800;color:#9aa6bd;padding:14px 8px}
+.onlerr{background:rgba(226,51,63,.14);border:1px solid rgba(226,51,63,.45);color:#ffd7d9;
+  border-radius:14px;padding:10px 12px;font-size:12.5px;font-weight:800;line-height:1.7}
+.onlfoot{text-align:center;font-size:11px;color:#6d7891;font-weight:700;line-height:1.7}
+.onlmini{text-align:center;font-size:10.5px;color:#5f6a7f;font-weight:800;padding:8px 0 2px}
+
+.onltest{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;
+  margin-top:6px;border-top:1px dashed rgba(255,255,255,.09);padding-top:10px}
+.onltestbtn{background:none;border:1px solid var(--line);border-radius:999px;color:#9aa6bd;
+  font-family:inherit;font-size:11.5px;font-weight:800;padding:6px 12px;cursor:pointer}
+.onltestout{font-size:11px;color:#6d7891;font-weight:700}
+
+.onltoast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);
+  transform:translateX(-50%) translateY(8px);background:rgba(14,23,48,.96);
+  border:1px solid var(--line);color:var(--ink);font-family:'Cairo',sans-serif;font-size:13px;
+  font-weight:800;padding:10px 16px;border-radius:999px;opacity:0;transition:.2s;
+  z-index:80;pointer-events:none;max-width:86vw;text-align:center}
+.onltoast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- شاشة اللعب ---------- */
+.onlscreen{max-width:430px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 10px) 14px 20px;
+  display:flex;flex-direction:column;gap:8px;min-height:100dvh}
+.onlscreen .board{margin-top:4px}
+.onlscreen .scores{margin-top:0}
+.onlscreen .handwrap{margin-top:2px}
+.onlscreen .mkbar{margin-top:auto}
+.onlscreen .sheet{position:fixed}
+.onlscreen .rtop{margin-top:8px}
+.onlbadge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;
+  color:#9aa6bd;background:rgba(255,255,255,.05);border:1px solid var(--line);
+  border-radius:999px;padding:4px 10px;align-self:center}
+
+/* الهيدر في الأونلاين: ٤ لاعبين = مساحة أقل، فالأزرار بتقصر مش بتتلف */
+.onlscreen .mkhead{gap:4px;overflow-x:auto;flex-wrap:nowrap}
+.onlscreen .mkhead > *{flex:none;white-space:nowrap}
+.onlscreen .mkhead .pill{padding:5px 8px;font-size:11px}
+.onlscreen .mkhead .pillbtn{padding:6px 9px;font-size:11.5px}
+.onlscreen .mkhead .pillbtn.q{width:26px;height:26px;padding:0}
