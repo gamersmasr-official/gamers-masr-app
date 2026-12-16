@@ -824,7 +824,7 @@ async function toggleLike(pid){if(lock())return;var o=LK[pid]||(LK[pid]={n:0,me:
  try{if(S.lkc){S.lkc.t=S.lkc.t||Date.now();S.lkc.LK=LK;localStorage.setItem("gmlk_"+S.user.uid,JSON.stringify(S.lkc))}}catch(e){}
  R()}
 var CM=[],CC={};
-async function openPost(pid,foc){bkSave();cur="pd";S.pd=pid;S.pdmiss=0;CM=[];clearInterval(S.poll);R();mzPush();var m=document.getElementById("m");if(m)m.scrollTop=0;
+async function openPost(pid,foc){navGo(function(){cur="pd";S.pd=pid;S.pdmiss=0;CM=[];clearInterval(S.poll);R();mzPush();var m=document.getElementById("m");if(m)m.scrollTop=0});cur="pd";S.pd=pid;S.pdmiss=0;CM=[];clearInterval(S.poll);R();mzPush();var m=document.getElementById("m");if(m)m.scrollTop=0;
  var bp=ALLP().filter(function(x){return x.id==pid})[0];
  if(!bp||bp.body===undefined){var bg=await fs("GET","/posts/"+pid);if(bg.ok){var bf=doc(bg.j);if(bp){for(var bk in bf)bp[bk]=bf[bk]}else{S.sx=(S.sx||[]).concat([bf])}if(cur=="pd"&&S.pd==pid)R()}else if(bg.status==404){S.pdmiss=1;if(cur=="pd"&&S.pd==pid)R()}}
  var r=await query("comments",{eq:["post",pid],lim:60});CM=(r||[]).sort(function(a,b){return String(a.ts)<String(b.ts)?-1:1});drawComments(pid,r==null);if(foc){var e=document.getElementById("cmt");if(e){e.scrollIntoView();e.focus()}}}
@@ -869,7 +869,7 @@ function covHome(){var base=(S.posts||[]).filter(function(p){return !HID(p)}).sl
 function covSet(col,id,im){var arrs=col=="mods"?[S.mods]:(S.ytv&&S.ytv!=="err"?[S.posts,S.gp,S.sx,S.ytv]:[S.posts,S.gp,S.sx]);arrs.forEach(function(a){(a||[]).forEach(function(x){if(x.id==id&&x.img===undefined)x.img=im||""})})}
 function covPatch(){document.querySelectorAll("[data-covp],[data-covm]").forEach(function(e){if(e.querySelector("img"))return;var k=covKey(e),im=COV[k];if(im===undefined)return;
  if(im){if(e.classList.contains("covw"))e.innerHTML='<img src="'+im+'" style="'+(e.getAttribute("data-ist")||"")+'">';else{e.classList.remove("mzph");e.innerHTML='<img src="'+im+'">'}}})}
-async function openMod(id){bkSave();if(cur!="md")S.mdb=cur;cur="md";S.md=id;S.mdmiss=0;clearInterval(S.poll);R();mzPush();var m=document.getElementById("m");if(m)m.scrollTop=0;
+async function openMod(id){navGo(function(){cur="md";S.md=id;S.mdmiss=0;clearInterval(S.poll);R();mzPush();var m=document.getElementById("m");if(m)m.scrollTop=0});cur="md";S.md=id;S.mdmiss=0;clearInterval(S.poll);R();mzPush();var m=document.getElementById("m");if(m)m.scrollTop=0;
  var x=(S.mods||[]).filter(function(z){return z.id==id})[0];
  if(!x){var r=await fs("GET","/mods/"+id);if(r.ok){x=doc(r.j);S.mods=(S.mods||[]).concat([x]);if(cur=="md"&&S.md==id)R()}else{S.mdmiss=1;if(cur=="md"&&S.md==id)R()}}}
 function mdH(){var m=(S.mods||[]).filter(function(x){return x.id==S.md})[0];if(!m)return S.mdmiss?card("المود غير متاح","ارجع للرئيسية."):card("جارٍ التحميل","");
@@ -909,11 +909,19 @@ function modH(m,i){return '<div class="card'+(AN?' an':'')+'" style="animation-d
 function card(t,p){return '<div class="card"><h3>'+esc(t)+'</h3><p>'+esc(p||"")+'</p></div>'}
 function leavesSel(){var g=TAX[s1];if(!g)return[];if(g.k&&g.k.length){if(s2<0)return[];var k=g.k[s2];if(!k)return[];if(k.m||k.v.length==1)return mxL(k.v,k.x);return s3<0?[]:[k.v[s3]]}return mxL(g.v,g.x)}
 var BKST={};
+var NAVS=[];
+function navPush(){try{history.pushState({i:NAVS.length},"","")}catch(e){}}
+function navState(){return {cur:cur,s1:s1,s2:s2,s3:s3,cat:S.cat,mz:S.mz,tu:S.tu,show:S.show,gsub:S.gsub,gmp:S.gmp,pc:S.pc,ptu:S.ptu,sc:(document.getElementById("m")||{}).scrollTop||0}}
+function navApply(st){cur=st.cur;s1=st.s1;s2=st.s2;s3=st.s3;S.cat=st.cat;S.mz=st.mz;S.tu=st.tu;S.show=st.show;S.gsub=st.gsub;S.gmp=st.gmp;S.pc=st.pc;S.ptu=st.ptu;R();var m=document.getElementById("m");if(m)m.scrollTop=st.sc||0;mzSwap()}
+function navGo(fn){NAVS.push(navState());navPush();fn()}
+function navBack(){if(!NAVS.length){return false}var st=NAVS.pop();navApply(st);return true}
+window.addEventListener("popstate",function(){if(NAVS.length){var st=NAVS.pop();navApply(st)}});
+
 function mzSwap(){var m=document.getElementById("m");if(!m)return;m.classList.remove("sw","pin");void m.offsetWidth;m.classList.add("sw")}
 function mzPush(){var m=document.getElementById("m");if(!m)return;m.classList.remove("sw","pin");void m.offsetWidth;m.classList.add("pin")}
 function bkSave(){if(cur=="pd"||cur=="md")return;var m=document.getElementById("m");BKST={cur:cur,s1:s1,s2:s2,s3:s3,cat:S.cat,mz:S.mz,tu:S.tu,show:S.show,gsub:S.gsub,gmp:S.gmp,sc:m?m.scrollTop:0}}
-function curName(){var c=BKST.cur;return c=="home"?"مجلة الأخبار":c=="yt"?"مجلة يوتيوب":c=="games"?"الألعاب":c=="gmp"?"اللعبة":c=="progs"?"مجلة البرامج":c=="chat"?"الشات":c=="me"?"حسابي":c=="friends"?"الأصدقاء":c=="search"?"بحث":"المجلة"}
-function bkBack(){if(!BKST.cur)return;cur=BKST.cur;s1=BKST.s1;s2=BKST.s2;s3=BKST.s3;S.cat=BKST.cat;S.mz=BKST.mz;S.tu=BKST.tu;S.show=BKST.show;S.gsub=BKST.gsub;S.gmp=BKST.gmp;R();mzSwap();var m=document.getElementById("m");if(m)m.scrollTop=BKST.sc||0}
+function curName(){var c=(NAVS&&NAVS.length)?NAVS[NAVS.length-1].cur:BKST.cur;return c=="home"?"مجلة الأخبار":c=="yt"?"مجلة يوتيوب":c=="games"?"الألعاب":c=="gmp"?"اللعبة":c=="progs"?"مجلة البرامج":c=="chat"?"الشات":c=="me"?"حسابي":c=="friends"?"الأصدقاء":c=="search"?"بحث":"المجلة"}
+function bkBack(){if(navBack())return;if(!BKST.cur)return;cur=BKST.cur;s1=BKST.s1;s2=BKST.s2;s3=BKST.s3;S.cat=BKST.cat;S.mz=BKST.mz;S.tu=BKST.tu;S.show=BKST.show;S.gsub=BKST.gsub;S.gmp=BKST.gmp;R();mzSwap();var m=document.getElementById("m");if(m)m.scrollTop=BKST.sc||0}
 function setMZ(v){S.mz=v;R()}
 var GURL="elma/";
 function gameH(){return '<div class="bkbar"><span class="bk1" onclick="bkBack()">‹ رجوع</span><span class="bks">'+esc(curName())+'</span></div><div class="gmwrap"><iframe src="'+GURL+'" title="اللمة" allow="autoplay; fullscreen; clipboard-write; gamepad" referrerpolicy="no-referrer-when-downgrade"></iframe></div>'}
@@ -921,7 +929,7 @@ function pickPC(i){S.pc=i;R()}
 function gcStores(){return (GAMECAT||[]).filter(function(x){return x.type=="store"})}
 function gcFree(){return (GAMECAT||[]).filter(function(x){return x.type=="free"})}
 function setGsub(v){S.gsub=v;s2=-1;S.tu="";R()}
-function openGmp(g){bkSave();cur="gmp";S.gmp=g;R();mzPush();var m=document.getElementById("m");if(m)m.scrollTop=0}
+function openGmp(g){navGo(function(){cur="gmp";S.gmp=g;R();mzPush();var m=document.getElementById("m");if(m)m.scrollTop=0})}
 function gmpH(){var g=S.gmp||"";var lm=(S.mods||[]).filter(function(m){return m.game==g});
   var gp=(S.gp||[]).filter(function(p){return p.tag==g});
   var vs=[];lm.forEach(function(m){var v=tuOf(m);if(v&&vs.indexOf(v)<0)vs.push(v)});vs.sort(tuCmp);
@@ -931,7 +939,7 @@ function gmpH(){var g=S.gmp||"";var lm=(S.mods||[]).filter(function(m){return m.
   if(vs.length)h+=vs.map(function(v){var arr=lm.filter(function(m){return tuOf(m)==v});return '<div class="mzsec"><h2>تحديث '+esc(v)+'</h2><span class="mzcnt">'+arr.length+'</span></div>'+modGrid(arr,function(m){return pk(m.game)})}).join("");
   else h+=lm.length?modGrid(lm,function(m){return pk(m.game)}):card("لا توجد مودات لهذه اللعبة بعد","");
   return h}
-function openGame(){bkSave();cur="game";R();mzSwap();var m=document.getElementById("m");if(m)m.scrollTop=0}
+function openGame(){navGo(function(){cur="game";R();mzSwap();var m=document.getElementById("m");if(m)m.scrollTop=0})}
 window.addEventListener("message",function(e){if(e&&e.data&&e.data.gmBack){bkBack()}});
 function gmCard(){return '<div class="gmcard" onclick="openGame()"><div class="gi">🎮</div><div class="gt"><b>اللمة — الميركاتو وتمريرة</b><span>العب جوه التطبيق</span></div><div class="ga">العب</div></div>'}
 function progsH(){var h=chips(PCATS,ps1,"",'pickP');var pl=(S.mods||[]).filter(function(m){return m.kind=="program"&&m.game==PCATS[ps1]});h+=pubBtn(2);h+=S.mods===null?card("جارٍ التحميل",""):pl.length?modGrid(pl,function(m){return pk(m.game)}):card("لا توجد برامج هنا بعد","القسم: "+PCATS[ps1]);h+='<div class="card"><p>برامج مسموح بإعادة توزيعها فقط، مع المصدر والرخصة. التحميل من روابط خارجية.</p></div>';return h}
