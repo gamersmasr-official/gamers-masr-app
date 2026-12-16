@@ -331,6 +331,7 @@ var VER="3.2",VC=50;var APKURL="https://github.com/gamersmasr-official/gamers-ma
 function GT(p){return LEAVES.indexOf(p.tag)>=0}function ALLP(){var m={},o=[];(S.posts||[]).concat(S.gp||[],S.sx||[]).forEach(function(p){if(!m[p.id]){m[p.id]=1;o.push(p)}});return o}
 function vnum(t){var m=String(t||"").match(/(\d+(?:\.\d+)+)/);return m?m[1].split(".").map(Number):null}
 function tuParse(t){t=String(t||"");var m=t.match(/TU\s*(\d+(?:\.\d+)+)/i);if(m)return m[1];var pv=t.match(/\(\s*[vV]?(\d+(?:\.\d+)+)\s*\)/);if(pv)return pv[1];var vv=t.match(/(?:^|[^\d.])[vV](\d+(?:\.\d+)+)/);if(vv)return vv[1];var iv=t.match(/(?:^|[^\d.])TU\s*(\d+)(?![\d.])/i);if(iv)return iv[1];return ""}
+function tuG(v){var a=String(v||"").split(".");return a.length>1?a[0]+"."+a[1]:String(v||"")}
 function tuOf(m){var s=String((m&&m.tu)||"").trim().replace(/^[vV]/,"");if(s&&/^\d+(\.\d+)*$/.test(s))return s;return tuParse(m&&m.title)}
 function tuCmp(a,b){var A=String(a).split(".").map(Number),B=String(b).split(".").map(Number);for(var i=0;i<Math.max(A.length,B.length);i++){var d=(B[i]||0)-(A[i]||0);if(d)return d}return 0}
 function vgt(a,b){for(var i=0;i<Math.max(a.length,b.length);i++){var x=a[i]||0,y=b[i]||0;if(x!=y)return x>y}return false}
@@ -1063,9 +1064,9 @@ function R(){
       if(!sel){h+=card("اختار اللعبة","اختار لعبة من فوق وتظهر موداتها مقسمة برقم التحديث.")}
       else{
         var lm=inCat.filter(function(m){return m.game==sel});
-        var vs=[];lm.forEach(function(m){var v=tuOf(m);if(v&&vs.indexOf(v)<0)vs.push(v)});vs.sort(tuCmp);
-        if(vs.length>1)h+='<div class="chips wr"><span class="'+(S.tu?"":"on")+'" onclick="S.tu=\'\';R()">كل التحديثات <em class="mzcnt">'+lm.length+'</em></span>'+vs.map(function(v){return '<span class="'+(S.tu==v?"on":"")+'" onclick="S.tu=\''+esc(v)+'\';R()">تحديث '+esc(v)+' <em class="mzcnt">'+lm.filter(function(m){return tuOf(m)==v}).length+'</em></span>'}).join("")+'</div>';
-        var show=S.tu?lm.filter(function(m){return tuOf(m)==S.tu}):lm;
+        var vs=[];lm.forEach(function(m){var v=tuG(tuOf(m));if(v&&vs.indexOf(v)<0)vs.push(v)});vs.sort(tuCmp);
+        if(vs.length>1)h+='<div class="chips wr"><span class="'+(S.tu?"":"on")+'" onclick="S.tu=\'\';R()">كل التحديثات <em class="mzcnt">'+lm.length+'</em></span>'+vs.map(function(v){return '<span class="'+(S.tu==v?"on":"")+'" onclick="S.tu=\''+esc(v)+'\';R()">تحديث '+esc(v)+' <em class="mzcnt">'+lm.filter(function(m){return tuG(tuOf(m))==v}).length+'</em></span>'}).join("")+'</div>';
+        var show=S.tu?lm.filter(function(m){return tuG(tuOf(m))==S.tu}):lm;
         h+=modGrid(show,function(m){return pk(m.game)});
       }
     }
