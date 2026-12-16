@@ -1050,9 +1050,7 @@ function R(){
       +'<div class="pgd">'+esc(x.desc||"")+'</div>'
       +'<div class="pgf"><span class="pgdev">'+esc(x.developer||"")+'</span><a class="pgdl" href="'+esc(x.url)+'" target="_blank" rel="noopener">تحميل</a></div>'
       +'</article>'}).join("")+'</div>';
-  var tls=(S.mods||[]).filter(function(m){return m.game=="أدوات"||m.kind=="program"});
-  if(tls.length)h+='<div class="mzsec"><h2>أدوات من فريقنا</h2><span class="mzcnt">'+tls.length+'</span></div>'+modGrid(tls,function(m){return pk(m.game)});
-  h+=pubBtn(2);
+h+=pubBtn(2);
   h+='<div class="card"><p>اللينكات رسمية من المطوّرين. مفيش نسخ معدّلة أو كراكات.</p></div>'}
  if(cur=="search"){h+=srView()}
  if(cur=="yt"){var sh=S.shw,cs=sh&&S.show?sh.filter(function(x){return x.n==S.show})[0]:null;
