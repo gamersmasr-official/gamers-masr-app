@@ -61,7 +61,7 @@ var ST = {screen:'home', game:null, startAt:0, audio:null, raf:0, ready:false, d
 
 /* بوابة التحميل: تظهر على أندرويد بس، ولينك عادي للملف — المتصفح هو اللي ينزّله */
 var IS_ANDROID = /android/i.test(navigator.userAgent || '');
-var APK_HREF = 'https://github.com/gamersmasr-official/gamers-masr-app/releases/latest/download/GamersMasr.apk';
+var APK_HREF = 'https://gamersmasr-official.github.io/gamers-masr-app/apk/elma.apk';
 var APK_ICON = '<svg class="fapkico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
   '<path fill="currentColor" fill-rule="evenodd" d="M7.7 8.3 6.2 5.9a.55.55 0 0 1 .93-.6l1.55 2.47A8.4 8.4 0 0 1 12 7.4c.47 0 .93.03 1.32.1l1.55-2.47a.55.55 0 0 1 .93.6L16.3 8.3A7.5 7.5 0 0 1 19.6 14H4.4a7.5 7.5 0 0 1 3.3-5.7Z' +
   'M9.4 10.85a1.05 1.05 0 1 0 0 2.1 1.05 1.05 0 0 0 0-2.1Z' +
