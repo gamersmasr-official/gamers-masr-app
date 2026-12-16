@@ -1142,6 +1142,7 @@ function R(){
   } else {
     var _gm={};(S.mods||[]).forEach(function(m){var g=m.game;if(!g)return;var c=String(m.createdAt||"");if(!_gm[g]||c>_gm[g])_gm[g]=c});
     var _gl=[];TAX.forEach(function(G){((G.k&&G.k.length)?G.k:[{v:G.v}]).forEach(function(K){(K.v||[]).forEach(function(x){_gl.push({n:x,c:G.t})})})});
+    _gl=_gl.filter(function(o){return o.c!="أدوات"});
     _gl.sort(function(a,b){return String(_gm[b.n]||"").localeCompare(String(_gm[a.n]||""))});
     _gl=_gl.slice(0,10);
     if(_gl.length)h+='<div class="mzhd2">أحدث الألعاب</div><div class="mzrail">'+_gl.map(function(o,i){var cat=o.c;var ic=/رياضية/.test(cat)?"⚽":(/أدوات/.test(cat)?"🛠":"🎮");var co=/رياضية/.test(cat)?["#0f3d2e","#1d6b4f"]:(/أدوات/.test(cat)?["#2a2333","#4a3a5c"]:["#1b1f4a","#33387d"]);
