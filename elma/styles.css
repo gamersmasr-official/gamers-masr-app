@@ -534,3 +534,27 @@ body::before{
 .fqc.ok{color:#0d1526;background:linear-gradient(180deg,#7de2a6,#31d17a);border-color:transparent}
 .fqc.bad{color:#fff;background:rgba(226,51,63,.55);border-color:rgba(226,51,63,.7)}
 @media (prefers-reduced-motion:reduce){.fqt{transition:none}}
+
+/* ---------- desktop / large screens ---------- */
+#gmhome{position:fixed;top:10px;left:10px;z-index:70;width:40px;height:40px;border-radius:12px;
+  border:1px solid rgba(255,255,255,.18);background:rgba(9,14,26,.72);color:#ffcf5c;
+  font-size:18px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;
+  backdrop-filter:blur(6px)}
+#gmhome:active{transform:scale(.94)}
+@media (min-width:900px){
+  #shell{max-width:1180px;height:100dvh;border:none;border-radius:0;box-shadow:none}
+  body{padding:0}
+  #topbar{padding:14px 26px}
+  #app{padding:0 26px}
+  .mcard{min-height:104px}
+  .mcard .cname{font-size:9px}
+  .btn{max-width:320px}
+  .sheetIn{max-width:560px}
+  .hand{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+  .fcap{max-width:520px}
+  #gmhome{top:14px;left:auto;right:16px}
+}
+@media (min-width:1400px){
+  #shell{max-width:1320px}
+  .mcard{min-height:120px}
+}
