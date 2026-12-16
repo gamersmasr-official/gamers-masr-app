@@ -426,5 +426,5 @@ document.addEventListener('gesturestart', function(e){ e.preventDefault(); }, {p
 fromHash();
 
 /* البوابة بتفتح القسم اللي اتبنى عليه الاختيار، مش بالضبط على تاب */
-window.APP = { setSection: setSection, section: function(){ return SEC; } };
+window.APP = { setSection: setSection, section: function(){ return SEC; }, screen: function(){ return S.screen; }, setScreen: function(x){ S.screen=x; S.sheet=null; render(); }, render: render };
 })();
