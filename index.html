@@ -1103,7 +1103,11 @@ var GPUROWS=[
  {n:"RTX 5060 Ti",v:"16 جيجا أو 8 جيجا GDDR7",b:"448 جيجا/ث",ai:"759",p:"متوسط",w:"1080p بأعلى إعدادات، ونسخة 16 جيجا أحسن للمونتاج"},
  {n:"RTX 5060",v:"8 جيجا GDDR7",b:"448 جيجا/ث",ai:"614",p:"اقتصادي-متوسط",w:"1080p عالي، و1440p بإعدادات مخففة"},
  {n:"RTX 5050",v:"8 جيجا GDDR6",b:"320 جيجا/ث",ai:"421",p:"اقتصادي",w:"1080p متوسط، وألعاب أونلاين"},
- {n:"Intel Arc B580",v:"12 جيجا GDDR6",b:"456 جيجا/ث",ai:"20 وحدة Ray Tracing",p:"اقتصادي-متوسط (باور 190 واط وPSU 600 واط)",w:"1080p و1440p بإعدادات عالية، وميزانية محدودة"}
+ {n:"Intel Arc B580",v:"12 جيجا GDDR6",b:"456 جيجا/ث",ai:"—",p:"اقتصادي-متوسط (باور 190 واط وPSU 600 واط)",w:"1080p و1440p بإعدادات عالية، وميزانية محدودة"},
+ {n:"Radeon RX 9070 XT",v:"16 جيجا GDDR6",b:"640 جيجا/ث",ai:"—",p:"متوسط-عالي (باور 304 واط وPSU 750 واط)",w:"1440p بأعلى إعدادات ودخول على 4K"},
+ {n:"Radeon RX 9070",v:"16 جيجا GDDR6",b:"640 جيجا/ث",ai:"—",p:"متوسط-عالي (باور 220 واط وPSU 650 واط)",w:"1440p مريح بأعلى إعدادات"},
+ {n:"Radeon RX 9060 XT",v:"16 جيجا GDDR6",b:"320 جيجا/ث",ai:"—",p:"متوسط (باور 160 واط وPSU 450 واط)",w:"1080p بأعلى إعدادات و1440p متوسطة"},
+ {n:"Radeon RX 9060",v:"8 جيجا GDDR6",b:"288 جيجا/ث",ai:"—",p:"اقتصادي (باور 132 واط وPSU 450 واط)",w:"1080p عالي"}
 ];
 function gpuTable(){var h='<div style="overflow-x:auto;-webkit-overflow-scrolling:touch"><table dir="rtl" style="width:100%;border-collapse:collapse;font-size:12.5px;min-width:640px">'
  +'<thead><tr style="background:#1f1813;color:#f7c948">'
@@ -1128,8 +1132,8 @@ var TECH=[
 function techH(){var h='<div class="mzhd"><b>التكنولوجيا</b><span>مقارنات بالأرقام</span></div>';
  h+='<div class="card"><p>كل رقم هنا من صفحة الشركة المصنّعة نفسها (NVIDIA وIntel) أو من مواصفات الواجهة القياسية، ومش تقديرات من دماغنا. الأسعار بتتغير كل شهر، فخدها كفئة مش كسعر نهائي.</p></div>';
  h+='<div class="mzhd2">مقارنة كروت الشاشة</div>'+gpuTable();
- h+='<div class="card"><p>مصادر الأرقام: صفحة سلسلة GeForce RTX 50 الرسمية من NVIDIA (الذاكرة، عرض النطاق، AI TOPS، وسعر بداية RTX 5090) وصفحة مواصفات Intel Arc B580 الرسمية على Intel ARK. الأرقام دي مواصفات مش قياس فريمات — قياس الفريمات بيختلف من لعبة للتانية.</p></div>';
- h+='<div class="card"><p>كروت AMD Radeon 9000 هنضيفها بنفس الشكل أول ما نتأكد من أرقام AMD الرسمية، مش هنكتب رقم من غير مصدر.</p></div>';
+ h+='<div class="card"><p>مصادر الأرقام: صفحة سلسلة GeForce RTX 50 الرسمية من NVIDIA (الذاكرة، عرض النطاق، AI TOPS، وسعر بداية RTX 5090)، وصفحة مواصفات Intel Arc B580 الرسمية على Intel ARK، وصفحات كروت Radeon RX 9070 XT و9070 و9060 XT و9060 الرسمية من AMD (الذاكرة وعرض النطاق والباور وPSU الموصى به). الأرقام دي مواصفات مش قياس فريمات — قياس الفريمات بيختلف من لعبة للتانية.</p></div>';
+ h+='<div class="card"><p>AI TOPS رقم بتقيسه NVIDIA، عشان كده كروت AMD وIntel مكتوب عندها «—» بدل ما نحط رقم مش من الشركة. الباور الموصى به للكارت مكتوب في خانة الفئة عشان تعرف الباور سبلاي المطلوب على طول.</p></div>';
  TECH.forEach(function(s){h+='<div class="mzhd2">'+esc(s.t)+'</div><div class="card" style="padding:0;overflow:hidden"><div style="overflow-x:auto"><table dir="rtl" style="width:100%;border-collapse:collapse;font-size:12.5px;min-width:560px"><tbody>'
   +s.rows.map(function(r,i){return '<tr style="background:'+(i%2?"#12100e":"transparent")+';border-bottom:1px solid #241d16"><td style="padding:9px 10px;font-weight:800;color:#f7c948;width:38%">'+esc(r[0])+'</td><td style="padding:9px 10px;color:#e9e1d6;font-weight:700">'+esc(r[1])+'</td><td style="padding:9px 10px;color:#b9ada0">'+esc(r[2])+'</td></tr>'}).join('')
   +'</tbody></table></div><div style="padding:10px 12px;color:#b9ada0;font-size:12px;line-height:1.7;border-top:1px solid #241d16">'+esc(s.note)+'</div></div>'});
