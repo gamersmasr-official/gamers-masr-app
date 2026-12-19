@@ -97,6 +97,7 @@ h2{font-size:16px;color:var(--gold);margin:8px 0 10px}a{color:var(--pk)}
 .mzhd span{font-size:10.5px;color:var(--mut)}
 .mzseg{display:flex;gap:4px;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:4px;margin:2px 0 10px}
 .mzseg span{flex:1;text-align:center;font-size:12px;padding:7px 0;border-radius:9px;color:var(--mut);cursor:pointer}
+.azbar{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px}.azl{flex:0 0 auto;min-width:30px;text-align:center;font-size:12px;padding:6px 9px;border-radius:9px;background:var(--card);border:1px solid var(--bd);color:var(--mut);cursor:pointer}.azl.on{background:linear-gradient(135deg,#1b6cf0,#2f8cff);color:#fff;border-color:transparent}
 .mzseg span.on{background:var(--gold);color:#0a0e16;font-weight:800}
 .bkbar{display:flex;align-items:center;gap:10px;margin:0 0 10px}
 .bkbar .bk1{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--bd);color:var(--gold);font-size:12px;font-weight:800;padding:7px 12px;border-radius:999px;cursor:pointer}
@@ -494,7 +495,7 @@ function ytCard(p,i){var id=ytId(p.yt);return '<article class="pc fd" onclick="o
 async function loadGP(f){var L=leavesSel().slice(0,30);if(!L.length)return;var k=L.join("|");if(S.gpk==k&&S.tm.g&&Date.now()-S.tm.g<300000&&S.gp)return;S.tm.g=Date.now();S.gpk=k;var r=await gpAll(L);if(S.gpk!=k)return;if(r)S.gp=r.sort(function(a,b){return String(a.createdAt)<String(b.createdAt)?1:-1});R();loadLikes()}
 var IC={"progs": "<path d=\"M3 4h18v12H3zm2 2v8h14V6zM8 20h8v-2H8z\"/>", "home": "<path d=\"M4 5h11v2H4zm0 4h11v2H4zm0 4h7v2H4zm12-8h4v12h-4zm1 2v8h2V7z\"/><path d=\"M3 3h18v18H3z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\"/>", "games": "<path d=\"M7 8h10a5 5 0 015 5v2a3 3 0 01-5.2 2L14.500 15h-5L7.200 17A3 3 0 012 15v-2a5 5 0 015-5zm0 3v1.500H5.500V14H7v1.500h1.500V14H10v-1.500H8.500V11zm9 .5a1 1 0 100 2 1 1 0 000-2zm2.500 1.500a1 1 0 100 2 1 1 0 000-2z\"/>", "mods": "<path d=\"M12 2l9 5v10l-9 5-9-5V7zm0 2.200L5.500 7.800 12 11.400l6.500-3.600zM5 9.500v6.800l6 3.300v-6.800zm14 0l-6 3.300v6.800l6-3.300z\"/>", "chat": "<path d=\"M4 4h16a2 2 0 012 2v10a2 2 0 01-2 2H9l-5 4v-4a2 2 0 01-2-2V6a2 2 0 012-2z\"/>", "friends": "<path d=\"M9 11a4 4 0 100-8 4 4 0 000 8zm8 0a3 3 0 100-6 3 3 0 000 6zM9 13c-4 0-7 2-7 5v3h14v-3c0-3-3-5-7-5zm8 1c-.6 0-1.100.1-1.600.2 1.200 1 1.900 2.300 1.900 3.800v3h5v-3c0-2.500-2.300-4-5.300-4z\"/>", "me": "<path d=\"M12 12a5 5 0 100-10 5 5 0 000 10zm0 2c-5 0-9 2.500-9 6v2h18v-2c0-3.500-4-6-9-6z\"/>","yt": "<path d=\"M4 5h16a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V7a2 2 0 012-2zm6 3.500v7l6-3.500z\"/>"};var T=[["home","","أخبار"],["yt","","يوتيوب"],["games","","ألعاب"],["progs","","برامج"],["chat","","شات"],["me","","حسابي"]];
 var cur="home",s1=0,s2=-1,s3=-1;
-var S={user:null,member:false,chat:false,admin:false,profile:null,req:null,mods:null,posts:null,msgs:[],last:null,err:"",poll:null,dir:[],fr:[],reqs:[],tm:{},susp:false,room:"",orooms:[],dm:"",cv:"list",dms:[],blk:[],rooms:[],mem:[],adm:false};
+var S={user:null,member:false,chat:false,admin:false,profile:null,req:null,mods:null,games:null,gimg:null,glet:"",posts:null,msgs:[],last:null,err:"",poll:null,dir:[],fr:[],reqs:[],tm:{},susp:false,room:"",orooms:[],dm:"",cv:"list",dms:[],blk:[],rooms:[],mem:[],adm:false};
 function esc(s){var d=document.createElement("div");d.textContent=s==null?"":String(s);return d.innerHTML.replace(/"/g,"&quot;").replace(/'/g,"&#39;")}
 function fv(f){if(!f)return"";if(f.stringValue!==undefined)return f.stringValue;if(f.timestampValue!==undefined)return f.timestampValue;if(f.booleanValue!==undefined)return f.booleanValue;if(f.arrayValue!==undefined)return (f.arrayValue.values||[]).map(function(x){return x.stringValue});return""}
 function doc(d){var o={id:d.name.split("/").pop()};for(var k in d.fields||{})o[k]=fv(d.fields[k]);return o}
@@ -1074,7 +1075,11 @@ function pickPC(i){S.pc=i;R()}
 function gcStores(){return (GAMECAT||[]).filter(function(x){return x.type=="store"})}
 function gcFree(){return (GAMECAT||[]).filter(function(x){return x.type=="free"})}
 function pickGF(i){var m=["all","free","paid","subscription","store"];window.__navLock=1;try{S.gf=m[i]||"all";R()}finally{window.__navLock=0}}
-function setGsub(v){navGo(function(){S.gsub=v;s2=-1;S.tu="";R()})}
+function setGsub(v){navGo(function(){S.gsub=v;s2=-1;S.tu="";if(v=="dl")loadGames();R()})}
+function setGlet(v){S.glet=v||"";R()}
+var GURL="data/games.json",GIMURL="data/games_img.json";
+async function loadGames(f){if(!f&&S.games&&S.games.length)return;try{var n=Date.now();var r=await fetch(GURL+"?t="+n,{cache:"no-store"});if(r.ok){var j=await r.json();if(Array.isArray(j))S.games=j}var r2=await fetch(GIMURL+"?t="+n,{cache:"no-store"});if(r2.ok){var k=await r2.json();if(k&&typeof k=="object")S.gimg=k}}catch(e){}if(typeof cur!="undefined"&&cur=="games")R()}
+loadGames();
 function openGmp(g){navGo(function(){cur="gmp";S.gmp=g;R();mzPush();var m=document.getElementById("m");if(m)m.scrollTop=0})}
 function gmpBody(g){var lm=(S.mods||[]).filter(function(m){return m.game==g});
   var gp=(S.gp||[]).filter(function(p){return p.tag==g});
@@ -1238,8 +1243,10 @@ function R(){
  if(cur=="games"){var sub=S.gsub||"games";
   var cats=(sub=="mods")?TAX:TAX.filter(function(t){return t.t!="أدوات"});
   var allm=(sub=="mods")?(S.mods||[]).filter(function(m){return m.kind!="program"}):(S.mods||[]).filter(function(m){return m.game!="أدوات"&&m.kind!="program"});
-  h+='<div class="mzhd"><b>'+esc(sub=="mods"?"مودات الألعاب":"الألعاب")+'</b><span>'+allm.length+t9x(' مود')+'</span></div>';
-  h+='<div class="mzseg"><span class="'+(sub=="games"?"on":"")+'" onclick="setGsub(\'games\')">ألعاب</span><span class="'+(sub=="mods"?"on":"")+'" onclick="setGsub(\'mods\')">مودات</span></div>';
+  var _ttl=sub=="mods"?"مودات الألعاب":(sub=="dl"?"تحميل ألعاب":"الألعاب");var _cnt=sub=="dl"?((S.games||[]).length):allm.length;h+='<div class="mzhd"><b>'+esc(_ttl)+'</b><span>'+_cnt+t9x(sub=="dl"?' لعبة':' مود')+'</span></div>';
+  h+='<div class="mzseg"><span class="'+(sub=="games"?"on":"")+'" onclick="setGsub(\'games\')">ألعاب</span><span class="'+(sub=="mods"?"on":"")+'" onclick="setGsub(\'mods\')">مودات</span>'+(S.games&&S.games.length?'<span class="'+(sub=="dl"?"on":"")+'" onclick="setGsub(\'dl\')">تحميل ألعاب</span>':'')+'</div>';
+  if(sub=="dl"){var gl=(S.games||[]).slice().sort(function(a,b){return String(a.name||"").localeCompare(String(b.name||""),"en")});var lts=[];gl.forEach(function(g){var c=String(g.name||"").trim().charAt(0).toUpperCase();if(/^[A-Z]$/.test(c)&&lts.indexOf(c)<0)lts.push(c)});lts.sort();if(lts.length){h+='<div class="azbar">'+["الكل"].concat(lts).map(function(L){var on=(L=="الكل")?(!S.glet):(S.glet==L);return '<span class="azl'+(on?" on":"")+'" onclick="setGlet(\''+(L=="الكل"?"":L)+'\')">'+esc(L)+'</span>'}).join("")+'</div>'}var shown=gl.filter(function(g){if(!S.glet)return true;return String(g.name||"").trim().charAt(0).toUpperCase()==S.glet});if(!shown.length){h+='<div class="card"><p class="note">مفيش ألعاب هنا لسه.</p></div>'}else{h+='<div class="mzrail">'+shown.map(function(g,i){var im=(S.gimg||{})[g.id]||g.img||"";return '<article class="mzmc gcard an" style="animation-delay:'+Math.min(i*45,240)+'ms;--g1:#1b1f4a;--g2:#33387d">'+(im?'<img src="'+esc(im)+'" alt="" style="width:100%;height:150px;object-fit:cover;border-radius:14px 14px 0 0" loading="lazy">':'')+'<div class="mzmb"><h4>'+esc(g.name||"")+'</h4><a class="mzdl" href="'+esc(g.link||"#")+'" target="_blank" rel="noopener">تحميل</a></div></article>'}).join("")+'</div>'}}
+
   if(sub=="mods"){
     var _rm=(S.mods||[]).filter(function(m){return m.kind!="program"}).sort(function(a,b){return String(b.createdAt||"").localeCompare(String(a.createdAt||""))}).slice(0,8);
     if(_rm.length)h+='<div class="mzhd2">أحدث المودات</div><div class="mzrail">'+_rm.map(function(m,i){return mzMod(m,i)}).join("")+'</div>';
