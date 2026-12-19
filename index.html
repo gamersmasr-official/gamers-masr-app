@@ -553,7 +553,7 @@ async function query(col,o,parent){
  if(o.order)q.orderBy=[{field:{fieldPath:o.order},direction:o.dir||"DESCENDING"}];
  var r=await fs("POST",(parent||"")+":runQuery",{structuredQuery:q});
  if(r.status==429&&!parent&&(col=="posts"||col=="mods")){var sd=await statData(col);if(sd)return statQuery(sd,o)}
- if(!r.ok||!Array.isArray(r.j))return null;return r.j.filter(function(x){return x.document}).map(function(x){return doc(x.document)})}
+ if(!r.ok||!Array.isArray(r.j))return null;var _a=r.j.filter(function(x){return x.document}).map(function(x){return doc(x.document)});if(!parent&&col=="posts"){var _s=await revLoad();if(!_s)return null;_a=_a.filter(function(x){return _s.has(x.id)})}return _a}
 var STAT={},STURL="https://gamersmasr-official.github.io/gamers-masr-app/data/",STNOTE=0;
 var STT={};async function statData(col){var n=Date.now(),ttl=(col=="posts"||col=="mods")?45000:600000;if(STAT[col]&&STT[col]&&n-STT[col]<ttl)return STAT[col];try{var r=await fetch(STURL+col+".json?t="+n,{cache:"no-store"});if(!r.ok)return null;var j=await r.json();if(!Array.isArray(j))return null;STAT[col]=j;STT[col]=n;return j}catch(e){return STAT[col]||null}}
 var STM={},STP={};
@@ -955,7 +955,9 @@ async function toggleLike(pid){if(lock())return;var o=LK[pid]||(LK[pid]={n:0,me:
  try{if(S.lkc){S.lkc.t=S.lkc.t||Date.now();S.lkc.LK=LK;localStorage.setItem("gmlk_"+S.user.uid,JSON.stringify(S.lkc))}}catch(e){}
  R()}
 var CM=[],CC={};
-var _revP=null,_revSet=null,_revAt=0;function revGate(pid){if(!_revP||Date.now()-_revAt>300000){_revAt=Date.now();_revP=fetch("https://raw.githubusercontent.com/gamersmasr-official/gamers-masr-app/main/data/review.json?cb="+_revAt,{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){_revSet=new Set((j&&j.posts)||[]);return true}).catch(function(){return false})}return _revP.then(function(ok){if(!ok||!_revSet)return true;return _revSet.has(pid)})}
+var _revP=null,_revSet=null,_revAt=0;
+function revLoad(){var n=Date.now();if(_revP&&n-_revAt<300000)return _revP;_revAt=n;var u=new URL("data/review.json?t="+n,location.href).href;_revP=fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("rev"+r.status);return r.json()}).then(function(j){if(!j||!Array.isArray(j.posts))throw new Error("revshape");_revSet=new Set(j.posts);try{localStorage.setItem("gmrev",JSON.stringify(j.posts))}catch(e){}return _revSet}).catch(function(){if(!_revSet){try{var c=JSON.parse(localStorage.getItem("gmrev")||"null");if(c&&c.length)_revSet=new Set(c)}catch(e){}}return _revSet});return _revP}
+function revGate(pid){return revLoad().then(function(s){if(!s)return false;return s.has(pid)})}
 async function openPost(pid,foc){
  if(!(await revGate(pid))){toast("المنشور ده لسه مش متاح");return;}navGo(function(){cur="pd";S.pd=pid;S.pdmiss=0;CM=[];clearInterval(S.poll);R();mzPush();var m=document.getElementById("m");if(m)m.scrollTop=0});cur="pd";S.pd=pid;S.pdmiss=0;CM=[];clearInterval(S.poll);R();mzPush();var m=document.getElementById("m");if(m)m.scrollTop=0;
  var bp=ALLP().filter(function(x){return x.id==pid})[0];
