@@ -955,7 +955,9 @@ async function toggleLike(pid){if(lock())return;var o=LK[pid]||(LK[pid]={n:0,me:
  try{if(S.lkc){S.lkc.t=S.lkc.t||Date.now();S.lkc.LK=LK;localStorage.setItem("gmlk_"+S.user.uid,JSON.stringify(S.lkc))}}catch(e){}
  R()}
 var CM=[],CC={};
-async function openPost(pid,foc){navGo(function(){cur="pd";S.pd=pid;S.pdmiss=0;CM=[];clearInterval(S.poll);R();mzPush();var m=document.getElementById("m");if(m)m.scrollTop=0});cur="pd";S.pd=pid;S.pdmiss=0;CM=[];clearInterval(S.poll);R();mzPush();var m=document.getElementById("m");if(m)m.scrollTop=0;
+var _revP=null,_revSet=null,_revAt=0;function revGate(pid){if(!_revP||Date.now()-_revAt>300000){_revAt=Date.now();_revP=fetch("https://raw.githubusercontent.com/gamersmasr-official/gamers-masr-app/main/data/review.json?cb="+_revAt,{cache:"no-store"}).then(function(r){return r.json()}).then(function(j){_revSet=new Set((j&&j.posts)||[]);return true}).catch(function(){return false})}return _revP.then(function(ok){if(!ok||!_revSet)return true;return _revSet.has(pid)})}
+async function openPost(pid,foc){
+ if(!(await revGate(pid))){toast("المنشور ده لسه مش متاح");return;}navGo(function(){cur="pd";S.pd=pid;S.pdmiss=0;CM=[];clearInterval(S.poll);R();mzPush();var m=document.getElementById("m");if(m)m.scrollTop=0});cur="pd";S.pd=pid;S.pdmiss=0;CM=[];clearInterval(S.poll);R();mzPush();var m=document.getElementById("m");if(m)m.scrollTop=0;
  var bp=ALLP().filter(function(x){return x.id==pid})[0];
  if(!bp||bp.body===undefined){var bg=await fs("GET","/posts/"+pid);if(bg.ok){var bf=doc(bg.j);if(bp){for(var bk in bf)bp[bk]=bf[bk]}else{S.sx=(S.sx||[]).concat([bf])}if(cur=="pd"&&S.pd==pid)R()}else if(bg.status==404){S.pdmiss=1;if(cur=="pd"&&S.pd==pid)R()}}
  var r=await query("comments",{eq:["post",pid],lim:60});CM=(r||[]).sort(function(a,b){return String(a.ts)<String(b.ts)?-1:1});drawComments(pid,r==null);if(foc){var e=document.getElementById("cmt");if(e){e.scrollIntoView();e.focus()}}}
