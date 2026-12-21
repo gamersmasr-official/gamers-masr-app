@@ -1,0 +1,22 @@
+name: Deploy four
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply files
+        run: |
+          cp upw5_build3.html index.html
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add index.html
+          if git diff --cached --quiet; then echo "nothing to apply"; exit 0; fi
+          git commit -m "Deploy: hide legacy announcement bar"
+          git pull --rebase origin main
+          git push
