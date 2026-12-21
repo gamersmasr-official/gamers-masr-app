@@ -2054,7 +2054,7 @@ if(document.addEventListener){document.addEventListener("visibilitychange",funct
 </script>
 <style id="v3catcss">
 /* v3 catalog grid */
-.pglist{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px!important}
+.pglist{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px!important;width:100%!important;overflow:hidden}
 .pgc{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012)),var(--card)!important;border:1px solid var(--bd)!important;border-radius:18px!important;padding:14px!important;box-shadow:0 16px 34px -22px rgba(0,0,0,.9)!important;transition:transform .18s var(--ease),border-color .18s!important}
 .pgc:active{transform:scale(.985)}
 .pgc .pgn{font-size:15px!important;font-weight:800!important;line-height:1.5!important}
@@ -2074,14 +2074,13 @@ if(document.addEventListener){document.addEventListener("visibilitychange",funct
    if(ps!==0)return;
    var list=document.querySelector(".pglist");
    if(!list)return;
-   var head=list.previousElementSibling;
    var m=document.getElementById("m");
    if(!m||document.getElementById("v3q"))return;
    var box=document.createElement("div");box.className="v3search";box.id="v3q";
    box.innerHTML='<span>🔍</span><input id="v3qi" placeholder="ابحث في '+((typeof PROGCAT!="undefined"&&PROGCAT.length)||0)+' برنامج..." autocomplete="off">';
    var cnt=document.createElement("div");cnt.className="v3count";cnt.id="v3cnt";
-   var anchor=(typeof list.parentNode!="undefined")?list:null;
-   if(anchor&&anchor.parentNode){anchor.parentNode.insertBefore(box,anchor);anchor.parentNode.insertBefore(cnt,anchor);}
+   var hdr=document.querySelector("#m .mzhd")||document.querySelector("#m h2")||list;
+   if(hdr&&hdr.parentNode){hdr.parentNode.insertBefore(box,hdr);hdr.parentNode.insertBefore(cnt,hdr.nextSibling);}
    var inp=document.getElementById("v3qi");
    function apply(){
      var q=(inp.value||"").trim();
