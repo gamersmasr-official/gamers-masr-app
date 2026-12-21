@@ -1,0 +1,22 @@
+name: Deploy five
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply files
+        run: |
+          cp upw6_build4.html index.html
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add index.html
+          if git diff --cached --quiet; then echo "nothing to apply"; exit 0; fi
+          git commit -m "Deploy: show every approved post and mod (raise feed caps, add all-articles view and extra sections)"
+          git pull --rebase origin main
+          git push
