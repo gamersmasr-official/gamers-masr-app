@@ -1,0 +1,17 @@
+name: awmsoon4
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  patch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: swap card image
+        run: |
+          sed -i 's|data/awm_design.jpg|data/awmcard.jpg|g' index.html
+          git config user.name "gamersmasr-bot"
+          git config user.email "bot@gamersmasr.local"
+          git add index.html
+          if git diff --cached --quiet; then echo "no change"; else git commit -m "AWM card image swap" && git push; fi
