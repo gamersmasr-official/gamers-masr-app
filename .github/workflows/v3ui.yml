@@ -1,0 +1,22 @@
+name: v3 ui polish
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply catalog grid
+        run: |
+          set -e
+          cat v5a.txt | base64 -d > /tmp/c.tar.gz
+          tar -xzf /tmp/c.tar.gz -C .
+          rm -f v5a.txt
+          grep -q 'v3catcss' index.html
+          git config user.name "gamersmasr-bot"
+          git config user.email "bot@gamersmasr.local"
+          git add -A
+          git commit -m "v3 member+admin screens polish"
+          git push
