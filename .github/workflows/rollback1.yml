@@ -1,0 +1,23 @@
+name: Rollback original
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rollback:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Restore the original index.html
+        run: |
+          git checkout 9d56d5cd -- index.html
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add index.html
+          git commit -m "Rollback: restore the original app index.html (before the redesign)"
+          git pull --rebase origin main
+          git push
