@@ -2125,7 +2125,13 @@ if(document.addEventListener){document.addEventListener("visibilitychange",funct
 .card input,.card select,.card textarea{background:rgba(255,255,255,.05);border:1px solid var(--bd2);border-radius:12px;color:var(--tx);padding:10px 12px;font-family:inherit;font-size:13.5px;width:100%;margin:4px 0}
 .card input:focus,.card textarea:focus,.card select:focus{outline:0;border-color:rgba(255,200,97,.55);box-shadow:0 0 0 3px rgba(255,200,97,.10)}
 h2{font-size:13px;letter-spacing:.6px}
-</style></body></html>
+</style><script id="gmsw">
+if("serviceWorker" in navigator){addEventListener("load",function(){
+  navigator.serviceWorker.register("sw.js").catch(function(){});
+  window.addEventListener("online",function(){document.body.classList.remove("gmonline")});
+  window.addEventListener("offline",function(){document.body.classList.add("gmonline")});
+})}
+</script></body></html>
 <script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("firebase-messaging-sw.js").catch(function(){})})}</script>
 
 
