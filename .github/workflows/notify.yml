@@ -1,55 +1,42 @@
 name: Notify
 on:
-  schedule:
-    - cron: "*/10 * * * *"
-  workflow_dispatch:
-    inputs:
-      full:
-        description: "Rebuild the whole snapshot instead of only new posts/mods"
-        type: boolean
-        default: false
+ schedule:
+ - cron: "*/10 * * * *"
+ workflow_dispatch:
 
 permissions:
-  contents: write
-  id-token: write
+ contents: write
+ id-token: write
 
 jobs:
-  notify:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - id: auth
-        uses: google-github-actions/auth@v2
-        with:
-          workload_identity_provider: projects/998355810935/locations/global/workloadIdentityPools/gm-gh-actions/providers/github-oidc
-          service_account: gm-push-sender@gamers-masr-app.iam.gserviceaccount.com
-          token_format: access_token
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Send notifications
-        env:
-          GCP_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
-        run: node scripts/notify.mjs
-      - name: Rebuild static snapshot
-        if: ${{ !cancelled() }}
-        env:
-          GCP_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
-        run: |
-          python3 -m pip install --quiet --disable-pip-version-check pillow
-          # Full rebuild on the first run of every hour (and on manual dispatch with full=true)
-          # so edits and deletions reach the snapshot; other runs only fetch new documents.
-          if [ "$(date -u +%M)" -lt 10 ] || [ "${{ inputs.full }}" = "true" ]; then
-            export FULL=1
-          fi
-          python3 scripts/snapshot.py
-          git config user.name "github-actions"
-          git config user.email "actions@github.com"
-          git add data/posts.json data/posts_img.json data/mods.json data/mods_img.json
-          if git diff --cached --quiet; then
-            echo "snapshot unchanged, nothing to commit"
-            exit 0
-          fi
-          git commit -m "Snapshot: auto rebuild"
-          git pull --rebase origin main
-          git push
+ notify:
+ runs-on: ubuntu-latest
+ steps:
+ - uses: actions/checkout@v4
+ - id: auth
+ uses: google-github-actions/auth@v2
+ with:
+ workload_identity_provider: projects/998355810935/locations/global/workloadIdentityPools/gm-gh-actions/providers/github-oidc
+ service_account: gm-push-sender@gamers-masr-app.iam.gserviceaccount.com
+ token_format: access_token
+ - uses: actions/setup-node@v4
+ with:
+ node-version: 20
+ - name: Send notifications
+ env:
+ GCP_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+ run: node scripts/notify.mjs
+
+ - name: Sync bot ledger
+   env:
+    GCP_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+   run: python3 scripts/ledger_sync.py
+ - name: Commit ledger
+   run: |
+    git config user.email "actions@github.com"
+    git config user.name "github-actions"
+    if [ -n "$(git status --porcelain data/bot_ids.json)" ]; then
+     git add data/bot_ids.json
+     git commit -m "Ledger: sync bot post ids"
+     git push
+    fi
