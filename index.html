@@ -2054,10 +2054,11 @@ if(document.addEventListener){document.addEventListener("visibilitychange",funct
 </script>
 <style id="v3catcss">
 /* v3 catalog grid */
-.pglist{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px!important;width:100%!important;overflow:hidden}
+.pglist{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px!important;width:100%!important}
 .pgc{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.012)),var(--card)!important;border:1px solid var(--bd)!important;border-radius:18px!important;padding:14px!important;box-shadow:0 16px 34px -22px rgba(0,0,0,.9)!important;transition:transform .18s var(--ease),border-color .18s!important}
 .pgc:active{transform:scale(.985)}
-.pgc .pgn{font-size:15px!important;font-weight:800!important;line-height:1.5!important}
+.pglist .pgc{min-width:0!important}
+.pgc .pgn{font-size:14.5px!important;font-weight:800!important;line-height:1.5!important;overflow-wrap:anywhere}
 .pgc .pgd{font-size:12.5px!important;color:var(--mut)!important;line-height:1.8!important;margin-top:6px!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pgc .pgf{margin-top:10px!important;display:flex!important;align-items:center!important;gap:8px!important;border-top:1px solid var(--bd)!important;padding-top:10px!important}
 .pgc .pgdl{border-radius:999px!important;padding:6px 14px!important;font-size:12px!important;font-weight:800!important}
