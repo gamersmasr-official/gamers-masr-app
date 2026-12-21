@@ -1567,6 +1567,49 @@ if(document.addEventListener){document.addEventListener("visibilitychange",funct
   else setTimeout(go,600);
 })();
 </script>
+<style id="awmsooncss">
+.mzmc.awmsoon{position:relative;border-color:rgba(255,208,106,.45)!important;animation:awmGlow 3.6s ease-in-out infinite}
+@keyframes awmGlow{0%,100%{box-shadow:0 14px 32px rgba(0,0,0,.55),0 0 0 1px rgba(255,208,106,.30),0 0 10px rgba(255,208,106,.16)}50%{box-shadow:0 14px 32px rgba(0,0,0,.55),0 0 0 1px rgba(255,208,106,.65),0 0 24px rgba(255,208,106,.38)}}
+.mzmc.awmsoon:after{content:"";position:absolute;inset:0;border-radius:16px;pointer-events:none;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.10) 48%,transparent 62%);background-size:220% 100%;animation:awmShine 5.2s linear infinite;mix-blend-mode:screen}
+@keyframes awmShine{0%{background-position:120% 0}100%{background-position:-60% 0}}
+.mzmc.awmsoon .mzdl{background:rgba(255,208,106,.14);color:var(--gold);border:1px solid rgba(255,208,106,.6);animation:none;font-weight:800;letter-spacing:.5px}
+.awmdesc{color:var(--mut);font-size:9.5px;line-height:1.55;margin:3px 0 5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.awmpill{display:inline-block;margin:8px 0 2px;padding:3px 12px;border-radius:999px;background:rgba(255,208,106,.14);color:var(--gold);border:1px solid rgba(255,208,106,.55);font-size:12px;font-weight:800}
+@media (prefers-reduced-motion:reduce){.mzmc.awmsoon{animation:none!important}.mzmc.awmsoon:after{animation:none!important;opacity:0}}
+</style><script id="awmsoonjs">
+(function(){
+ var ID="awm-soon";
+ var TITLE="African World Mod — FC 27 | TU 1.3.1";
+ var CARD="المود للإصدار 1.3.1، ويعمل مع Live Editor 27.2.2";
+ var DESC="━━━━━━━━━━━━━━━\n⚽ African World Mod — FC 27\nTU 1.3.1\n\nالمود للإصدار 1.3.1، ويعمل مع Live Editor 27.2.2\n⚠️ لازم تضيف مجلد Live Editor المرفق مع المود جوه بارتيشن C\n\n━━━━━━━━━━━━━━━\n🏆 أشكال الكؤوس لكل البطولات دي:\n\n• درع الدوري المصري\n• كأس مصر\n• كأس الرابطة\n• كأس السوبر المصري\n• دوري أبطال أفريقيا\n• كأس الكونفدرالية\n• السوبر الأفريقي\n• كأس الإنتركونتيننتال\n• الفيناليسيما\n• اليورو\n• كأس العالم\n• كأس الأمم الأفريقية\n• كوبا أمريكا\n• كأس العرب\n\n━━━━━━━━━━━━━━━\n🆕 كأس العرب جوه الكارير، بتبدأ 2029 كل ٤ سنين، وتقدر تلعبها بره الكارير كمان\n🏟️ نهائيات الكؤوس متاحة في الكيك أوف\n🌍 ٨ منتخبات جديدة: البحرين، فلسطين، الأردن، العراق، الإمارات، عُمان، سوريا، الكويت\n\n#FC27 #AfricanWorldMod\n━━━━━━━━━━━━━━━";
+ var M={id:ID,title:TITLE,game:"FC 27",license:"غير محددة",link:"",desc:DESC,createdAt:"2026-12-21T16:00:00.000Z",img:(window.STURL||"")+"awm_cover.jpg"};
+ function ensure(){try{if(!window.S)return;if(!S.mods)S.mods=[];if(!S.mods.some(function(m){return m&&m.id===ID}))S.mods.unshift(M)}catch(e){}}
+ function patch(){
+  try{
+   var arts=document.querySelectorAll('article.mzmc[onclick*="'+ID+'"]');
+   for(var i=0;i<arts.length;i++){var a=arts[i];
+    if(a.getAttribute("data-awm")==="1")continue;
+    a.setAttribute("data-awm","1");a.classList.add("awmsoon");
+    var dl=a.querySelector(".mzdl");if(dl)dl.textContent="Soon";
+    var h4=a.querySelector("h4");
+    if(h4&&!a.querySelector(".awmdesc")){var d=document.createElement("div");d.className="awmdesc";d.textContent=CARD;h4.parentNode.insertBefore(d,h4.nextSibling);}
+   }
+   var pd=document.querySelector(".pd");
+   if(pd&&pd.querySelector("h2")&&pd.querySelector("h2").textContent.indexOf("African World Mod")>=0&&!pd.querySelector(".awmpill")){
+    var p=document.createElement("span");p.className="awmpill";p.textContent="Soon · قريبًا";
+    var h2=pd.querySelector("h2");h2.parentNode.insertBefore(p,h2.nextSibling);
+   }
+  }catch(e){}
+ }
+ var _R=window.R;
+ if(typeof _R==="function"){window.R=function(){ensure();var r=_R.apply(this,arguments);patch();return r}}
+ var _LM=window.loadMods;
+ if(typeof _LM==="function"){window.loadMods=async function(){var r=await _LM.apply(this,arguments);ensure();try{R()}catch(e){}return r}}
+ ensure();patch();
+ setTimeout(function(){ensure();try{R()}catch(e){}},1200);
+ setInterval(function(){patch()},2500);
+})();
+</script>
 </body></html>
 <script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("firebase-messaging-sw.js").catch(function(){})})}</script>
 
