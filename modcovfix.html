@@ -1,0 +1,18 @@
+<script id="modcovfix">
+(function(){
+  var tries=0;
+  function go(){
+    tries++;
+    if(!window.S||!window.S.mods||!window.S.mods.length){ if(tries<60)return setTimeout(go,500); return; }
+    try{
+      fetch(STURL+"mods_img.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){
+        if(!j)return; var n=0;
+        for(var k in j){ if(j[k]&&!COV["mods:"+k]){COV["mods:"+k]=j[k];n++} }
+        if(n&&window.R){try{R()}catch(e){}}
+      }).catch(function(){});
+    }catch(e){}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,600)});
+  else setTimeout(go,600);
+})();
+</script>
