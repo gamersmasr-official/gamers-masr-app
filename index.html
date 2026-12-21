@@ -1549,7 +1549,25 @@ window.addEventListener("load",hvInit);window.addEventListener("load",srInit);
 
 function gmFresh(){try{S.tm.p=0;S.tm.m=0;S.tm.y=0;STP={};if(typeof cur!="undefined"){if(cur=="home"){loadPosts(1);loadYT(1)}else if(cur=="games"||cur=="progs")loadMods(1);else if(cur=="yt")loadYT(1)}}catch(e){}}
 if(document.addEventListener){document.addEventListener("visibilitychange",function(){if(!document.hidden)gmFresh()});window.addEventListener("focus",function(){gmFresh()});window.addEventListener("pageshow",function(){gmFresh()})}
-</script></body></html>
+</script><script id="modcovfix">
+(function(){
+  var tries=0;
+  function go(){
+    tries++;
+    if(!window.S||!window.S.mods||!window.S.mods.length){ if(tries<60)return setTimeout(go,500); return; }
+    try{
+      fetch(STURL+"mods_img.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){
+        if(!j)return; var n=0;
+        for(var k in j){ if(j[k]&&!COV["mods:"+k]){COV["mods:"+k]=j[k];n++} }
+        if(n&&window.R){try{R()}catch(e){}}
+      }).catch(function(){});
+    }catch(e){}
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(go,600)});
+  else setTimeout(go,600);
+})();
+</script>
+</body></html>
 <script>if("serviceWorker" in navigator){addEventListener("load",function(){navigator.serviceWorker.register("firebase-messaging-sw.js").catch(function(){})})}</script>
 
 
