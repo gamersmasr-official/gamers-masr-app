@@ -1,0 +1,28 @@
+name: v3 catalog overflow fix
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch css
+        run: |
+          set -e
+          python3 - <<'PY'
+          p='index.html'
+          s=open(p,encoding='utf-8').read()
+          assert 'v3catfix' not in s, 'already patched'
+          css='<style id="v3catfix">\n.pglist{overflow:hidden}\n.pglist>*{min-width:0}\n.pglist *{overflow-wrap:anywhere;word-break:break-word}\n</style>\n'
+          k=s.rfind('</body>')
+          s=s[:k]+css+s[k:]
+          open(p,'w',encoding='utf-8').write(s)
+          print('patched')
+          PY
+          git config user.name "gamersmasr-bot"
+          git config user.email "bot@gamersmasr.local"
+          git add -A
+          git commit -m "v3 catalog: fix card overflow clipping"
+          git push
