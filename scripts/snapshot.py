@@ -24,6 +24,7 @@ import base64
 import io
 import json
 import os
+import re
 import sys
 import urllib.request
 
@@ -89,6 +90,21 @@ def doc_entry(doc, fields):
             continue
         entry[f] = raw.get(f, "")
     return entry, raw
+
+
+def body_img(html):
+    """First usable image inside a post body.
+
+    Posts from the pipeline often carry their cover inside the body HTML
+    instead of an img field, which left their cards as a bare gradient in the
+    feed. Take the first real image from the body so the card shows a picture.
+    The post document itself is never changed.
+    """
+    for m in re.finditer(r'<img[^>]+src="([^"]+)"', html or "", re.I):
+        src = m.group(1).replace("&amp;", "&")
+        if src.startswith("http") and not src.lower().endswith(".gif"):
+            return src
+    return ""
 
 
 def list_all(col):
@@ -205,6 +221,8 @@ def main():
         rawimg = {}
         for doc in docs:
             entry, raw = doc_entry(doc, cfg["fields"])
+            if col == "posts" and not raw.get("img"):
+                raw["img"] = body_img(entry.get("body") or "")
             if entry["id"] in known and not FULL:
                 continue
             fresh.append(entry)
