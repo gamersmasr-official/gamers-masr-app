@@ -1,0 +1,29 @@
+name: v3 deploy
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: apply v3
+        run: |
+          set -e
+          mkdir -p _backup/pre-v3
+          cp index.html _backup/pre-v3/index.html
+          if [ -f data/covers.json ]; then cp data/covers.json _backup/pre-v3/covers.json; fi
+          git rev-parse HEAD > _backup/pre-v3/ROLLBACK_COMMIT.txt
+          cat v3a.txt v3b.txt v3c.txt v3d.txt v3e.txt | base64 -d > /tmp/b.tar.gz
+          tar -xzf /tmp/b.tar.gz -C .
+          rm -f v3a.txt v3b.txt v3c.txt v3d.txt v3e.txt v3_index.html
+          rm -f "v3p0 (2).txt" v3bundle.b64.txt v3.zip
+          ls -d covers >/dev/null
+          ls data/covers.json >/dev/null
+          grep -q 'v3css' index.html
+          git config user.name "gamersmasr-bot"
+          git config user.email "bot@gamersmasr.local"
+          git add -A
+          git commit -m "v3 magazine design + webp covers (pre-v3 backup in _backup/pre-v3)"
+          git push
