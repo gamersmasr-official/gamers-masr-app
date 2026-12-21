@@ -1,0 +1,32 @@
+name: v3 card header wrap
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: patch header css
+        run: |
+          set -e
+          python3 - <<'PY'
+          p='index.html'
+          s=open(p,encoding='utf-8').read()
+          assert 'v3catfix3' not in s, 'already patched'
+          css=('<style id="v3catfix3">\n'
+               '.pglist .pgh{flex-wrap:wrap;gap:6px}\n'
+               '.pglist .pgn{overflow-wrap:normal;word-break:normal;hyphens:none;min-width:0}\n'
+               '.pglist .pgb{white-space:normal;max-width:100%;text-align:center;line-height:1.5;flex:0 0 auto}\n'
+               '</style>\n')
+          k=s.rfind('</body>')
+          s=s[:k]+css+s[k:]
+          open(p,'w',encoding='utf-8').write(s)
+          print('patched')
+          PY
+          git config user.name "gamersmasr-bot"
+          git config user.email "bot@gamersmasr.local"
+          git add -A
+          git commit -m "v3 catalog: wrap card header, stop mid-word breaks"
+          git push
