@@ -1,0 +1,28 @@
+name: Catalog rail swap
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  swap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Promote the fixed index
+        run: |
+          ls -1 | head -20
+          if [ ! -f "index (2).html" ]; then
+            echo "no staged duplicate found"
+            exit 1
+          fi
+          cp "index (2).html" index.html
+          git rm --quiet "index (2).html"
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add index.html
+          git commit -m "Catalog: wrap newest-programs rail on phones"
+          git pull --rebase origin main
+          git push
+          grep -c pgrailwrap2 index.html
