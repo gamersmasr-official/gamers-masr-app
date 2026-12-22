@@ -1,0 +1,25 @@
+name: Catalog rail wrap
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wrap the newest-programs rail on phones
+        run: |
+          python3 scripts/railwrap.py
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add index.html
+          if git diff --cached --quiet; then
+            echo "index.html unchanged, nothing to commit"
+            exit 0
+          fi
+          git commit -m "Catalog: wrap newest-programs rail on phones"
+          git pull --rebase origin main
+          git push
