@@ -14,7 +14,7 @@ PROJECT = "gamers-masr-app"
 FS = "https://firestore.googleapis.com/v1/projects/%s/databases/(default)/documents" % PROJECT
 TOKEN = os.environ.get("GCP_ACCESS_TOKEN", "")
 LEDGER = "data/bot_ids.json"
-PREFIX = "botpm"
+PREFIX = ("botpm", "botm")
 PAGE = 300
 
 
