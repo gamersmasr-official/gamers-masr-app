@@ -558,3 +558,17 @@ body::before{
   #shell{max-width:1320px}
   .mcard{min-height:120px}
 }
+
+/* ---------- إصلاحات الموبايل: الأزرار العائمة فوق بعض + الفراغ العلوي ---------- */
+#gmback{top:calc(env(safe-area-inset-top,0px) + 10px);left:10px;right:auto;z-index:71}
+#gmhome{top:calc(env(safe-area-inset-top,0px) + 10px);left:auto;right:10px;z-index:71}
+@media (min-width:900px){
+  #gmback{top:14px;left:16px}
+  #gmhome{top:14px;left:auto;right:16px}
+}
+.fhome{justify-content:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 62px);padding-bottom:28px}
+@media (max-height:740px){
+  .fhome{padding-top:calc(env(safe-area-inset-top,0px) + 54px)}
+  .fwelcome{margin-top:22px}
+  .fbtn{margin-top:20px}
+}
