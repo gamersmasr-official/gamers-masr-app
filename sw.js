@@ -1,5 +1,5 @@
 /* Gamers Masr offline service worker */
-var CACHE="gm-v3-22";
+var CACHE="gm-v3-23";
 var SHELL=["./","./index.html","./v.js","./manifest.webmanifest","./icon-192.png","./icon-512.png","./offline.html","./data/covers.json"];
 self.addEventListener("install",function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return c.addAll(SHELL).catch(function(){})}).then(function(){return self.skipWaiting()}));
