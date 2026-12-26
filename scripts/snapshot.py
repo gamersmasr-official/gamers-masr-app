@@ -49,7 +49,7 @@ COLLECTIONS = {
     "mods": {
         "data": "data/mods.json",
         "imgs": "data/mods_img.json",
-        "fields": ("id", "title", "game", "desc", "link", "license", "createdAt"),
+        "fields": ("id", "title", "game", "desc", "link", "license", "kind", "createdAt"),
     },
 }
 
