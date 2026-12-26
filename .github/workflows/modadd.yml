@@ -1,0 +1,44 @@
+name: modadd-once
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    steps:
+      - id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/998355810935/locations/global/workloadIdentityPools/gm-gh-actions/providers/github-oidc
+          service_account: gm-push-sender@gamers-masr-app.iam.gserviceaccount.com
+          token_format: access_token
+      - name: write mod doc
+        env:
+          GCP_ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+        run: |
+          python3 - <<'PY'
+          import base64, json, os, urllib.request
+          T = os.environ["GCP_ACCESS_TOKEN"]
+          base = "https://firestore.googleapis.com/v1/projects/gamers-masr-app/databases/(default)/documents"
+          cover = urllib.request.urlopen("https://gamersmasr-official.github.io/gamers-masr-site/covers/p/botmkz7brdcst1.webp", timeout=60).read()
+          img = "data:image/webp;base64," + base64.b64encode(cover).decode()
+          fields = {
+            "title": {"stringValue": "FC 27 - KIARIKA Broadcast Overhaul v1.0 | TU 1.3.1"},
+            "game": {"stringValue": "FC 27"},
+            "tu": {"stringValue": "1.3.1"},
+            "desc": {"stringValue": مود KIARIKA للبث في FC 27: سكوربوردات ولوغو القناة الناقلة لكل بطولة، تصحيح ألوان سكوربوردات التشامبيونشيب وLeague One وLeague Two وEFL Trophy، وأنيميشن أهداف حقيقية لفرق البريميرليج وSerie B ومعمولة من الصفر للتشامبيونشيب لحد League Two.
+الحجم: ٧٢.٩٢ ميجا، ملف fifamod، ومفيش باسورد. Early Access على باتريون.
+#KIARIKABroadcast #FC27 #KIARIKA},
+            "link": {"stringValue": "https://mods.to/76t26b2ff865c0106"},
+            "license": {"stringValue": "غير محددة"},
+            "img": {"stringValue": img},
+            "createdAt": {"timestampValue": "2026-12-26T17:55:00Z"},
+          }
+          body = json.dumps({"fields": fields}, ensure_ascii=False).encode()
+          req = urllib.request.Request(base + "/mods/modkiarikabr01", data=body, method="PATCH",
+              headers={"Authorization": "Bearer " + T, "Content-Type": "application/json"})
+          with urllib.request.urlopen(req, timeout=60) as r:
+              print("WROTE", r.status, r.read()[:160])
+          PY
