@@ -201,6 +201,15 @@ def main():
         print("snapshot: missing GCP_ACCESS_TOKEN", file=sys.stderr)
         return 1
 
+    # A collection that fits in one page (list_all pages at 300) costs a single
+    # request to walk, so rebuild it in full on every run. The createdAt
+    # GREATER_THAN shortcut silently returned nothing on 30 Dec 2026 and a new
+    # post stayed out of the snapshot for four runs; a full walk cannot miss it
+    # and also carries edits and deletions through.
+    full_mode = FULL
+    if not full_mode:
+        full_mode = all(len(load(cfg["data"], [])) < 300 for cfg in COLLECTIONS.values())
+
     changed = False
     for col, cfg in COLLECTIONS.items():
         entries = load(cfg["data"], [])
@@ -209,13 +218,7 @@ def main():
         known = {e["id"] for e in entries}
         ok = approved(col)
 
-        # A collection that fits in one page (pageSize=300 in list_all) costs a
-        # single request to walk, so rebuild it every run instead of asking only
-        # for documents newer than the newest one we already have. The
-        # createdAt GREATER_THAN path silently returned nothing on 30 Dec 2026
-        # and a new post sat outside the snapshot for four runs; a full walk
-        # cannot miss it, and it also picks up edits and deletions.
-        if FULL or not entries or len(entries) < 300:
+        if full_mode or not entries:
             docs = list_all(col)
             mode = "full"
         else:
@@ -230,7 +233,7 @@ def main():
             entry, raw = doc_entry(doc, cfg["fields"])
             if col == "posts" and not raw.get("img"):
                 raw["img"] = body_img(entry.get("body") or "")
-            if entry["id"] in known and not FULL:
+            if entry["id"] in known and not full_mode:
                 continue
             fresh.append(entry)
             src = raw.get("img", "")
