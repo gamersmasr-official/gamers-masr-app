@@ -209,7 +209,13 @@ def main():
         known = {e["id"] for e in entries}
         ok = approved(col)
 
-        if FULL or not entries:
+        # A collection that fits in one page (pageSize=300 in list_all) costs a
+        # single request to walk, so rebuild it every run instead of asking only
+        # for documents newer than the newest one we already have. The
+        # createdAt GREATER_THAN path silently returned nothing on 30 Dec 2026
+        # and a new post sat outside the snapshot for four runs; a full walk
+        # cannot miss it, and it also picks up edits and deletions.
+        if FULL or not entries or len(entries) < 300:
             docs = list_all(col)
             mode = "full"
         else:
@@ -217,6 +223,7 @@ def main():
             docs = newer_than(col, newest) if newest else list_all(col)
             mode = "incremental"
 
+        print("snapshot: %s %s: %d docs from Firestore, %d already in the snapshot" % (col, mode, len(docs), len(known)))
         fresh = []
         rawimg = {}
         for doc in docs:
